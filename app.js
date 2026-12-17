@@ -46,6 +46,19 @@ function toLocalInput(ms) {
   const p = (n) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
 }
+function getByPath(obj, path) {
+  return String(path).split('.').reduce((o, k) => (o == null ? undefined : o[k]), obj);
+}
+function setByPath(obj, path, val) {
+  const parts = String(path).split('.');
+  let o = obj;
+  for (let i = 0; i < parts.length - 1; i++) {
+    const k = parts[i];
+    if (o[k] == null || typeof o[k] !== 'object') o[k] = {};
+    o = o[k];
+  }
+  o[parts[parts.length - 1]] = val;
+}
 function statusBadge(s) {
   const v = String(s || '').toUpperCase();
   let cls = '';
@@ -117,6 +130,7 @@ const S = {
   dbNode: 'portal_settings', dbFilter: '',
   announceFilter: '',
   planSeg: 'all', planSearch: '', planKey: 'all',
+  settingsTab: 'general',
 };
 
 /* ---------- nav ---------- */
@@ -209,6 +223,10 @@ async function renderDashboard() {
     <div class="two-col">
       <div class="panel"><div class="panel-head"><h3>ALL NODES</h3><span class="muted small" id="nodeTotal"></span></div><div id="nodeCounts" class="node-counts"><div class="nc"><span>loading…</span><span></span></div></div></div>
       <div class="panel"><div class="panel-head"><h3>SYSTEM</h3><button class="btn ghost small" id="dashSettings">Edit settings</button></div><div id="sysInfo" class="sys-info"><span class="loading">Loading…</span></div></div>
+    </div>
+    <div class="panel" style="margin-top:14px">
+      <div class="panel-head"><h3>QUICK CONTROLS</h3><button class="btn ghost small" id="dashControls">All settings</button></div>
+      <div id="quickControls" class="quick-grid"><span class="loading">Loading…</span></div>
     </div>`;
 
   let root = {};
@@ -247,6 +265,8 @@ async function renderDashboard() {
   }));
 
   $('#dashSettings').addEventListener('click', () => go('settings'));
+  $('#dashControls').addEventListener('click', () => go('settings'));
+  loadQuickControls();
 
   try {
     const ps = await get('portal_settings') || {};
@@ -663,6 +683,46 @@ async function renderPackages() {
     } catch (err) { toast('Save failed: ' + err.message, 'bad'); }
   });
   await load();
+}
+
+/* quick controls on dashboard */
+async function loadQuickControls() {
+  const host = $('#quickControls');
+  if (!host) return;
+  let ps;
+  try { ps = (await get('portal_settings')) || {}; }
+  catch (err) { host.innerHTML = `<span class="muted">Failed to load controls</span>`; return; }
+  const QUICK = [
+    ['maintenance', 'Maintenance mode'],
+    ['free_trial.enabled', 'Free trial'],
+    ['plan_pause.sms_paused', 'SMS service paused'],
+    ['plan_pause.call_paused', 'Call service paused'],
+    ['payment.auto_approve_enabled', 'Auto-approve deposits'],
+    ['chat.allow_user_dm', 'User DM enabled'],
+  ];
+  host.innerHTML = QUICK.map(([p, l]) => `<label class="switch"><span>${esc(l)}</span><input type="checkbox" data-qp="${p}" ${getByPath(ps, p) ? 'checked' : ''}></label>`).join('');
+  $$('#quickControls input[data-qp]').forEach((el) => {
+    el.addEventListener('change', async () => {
+      const path = el.dataset.qp;
+      const top = path.split('.')[0];
+      const payload = {};
+      if (path.includes('.')) {
+        payload[top] = JSON.parse(JSON.stringify(ps[top] || {}));
+        setByPath(payload, path, el.checked);
+      } else {
+        payload[top] = el.checked;
+      }
+      try {
+        await patch('portal_settings', payload);
+        Object.assign(ps, payload);
+        S.cache.portal = null;
+        toast(`${el.closest('.switch').querySelector('span').textContent} ${el.checked ? 'ON' : 'OFF'}`);
+      } catch (err) {
+        el.checked = !el.checked;
+        toast('Update failed: ' + err.message, 'bad');
+      }
+    });
+  });
 }
 
 /* =====================================================================
@@ -1347,38 +1407,322 @@ async function renderBlacklist() {
 }
 
 /* =====================================================================
-   PORTAL SETTINGS
+   PORTAL SETTINGS — grouped control center
    ===================================================================== */
+const SETTINGS_SCHEMA = [
+  {
+    id: 'general', label: 'General', fields: [
+      { p: 'app_language', l: 'App language', t: 'select', opts: ['bn', 'en'] },
+      { p: 'branding.app_title', l: 'App title' },
+      { p: 'branding.app_tagline', l: 'App tagline' },
+      { p: 'branding.footer_credit', l: 'Footer credit' },
+      { p: 'branding.admin_name', l: 'Admin name' },
+      { p: 'maintenance', l: 'Maintenance mode', t: 'bool' },
+      { p: 'controls.maintenance_message', l: 'Maintenance message', full: true },
+      { p: 'controls.app_notice', l: 'App notice (home banner)', full: true },
+      { p: 'app_update.enabled', l: 'App update enabled', t: 'bool' },
+      { p: 'app_update.force_lock', l: 'Force lock (force update)', t: 'bool' },
+      { p: 'app_update.auto_download', l: 'Auto download update', t: 'bool' },
+      { p: 'app_update.version', l: 'Latest version name' },
+      { p: 'app_update.version_code', l: 'Latest version code', t: 'num', step: '1' },
+      { p: 'app_update.apk_version_code', l: 'APK version code', t: 'num', step: '1' },
+      { p: 'app_update.package_name', l: 'Package name' },
+      { p: 'app_update.release_id', l: 'Release ID' },
+      { p: 'app_update.download_url', l: 'Download URL', full: true },
+      { p: 'device_stats.total_downloaded', l: 'Total downloaded (counter)', t: 'num', step: '1' },
+      { p: 'app_update.changelog', l: 'Changelog', t: 'area', full: true, rows: 3 },
+    ]
+  },
+  {
+    id: 'toggles', label: 'Toggles & Buttons', fields: [
+      { p: 'controls.tab_packages', l: 'Show Packages tab', t: 'bool' },
+      { p: 'controls.tab_wallet', l: 'Show Wallet tab', t: 'bool' },
+      { p: 'controls.tab_call', l: 'Show Call tab', t: 'bool' },
+      { p: 'controls.tab_bulk_sms', l: 'Show Bulk SMS tab', t: 'bool' },
+      { p: 'controls.tab_chat', l: 'Show Chat tab', t: 'bool' },
+      { p: 'controls.tab_history', l: 'Show History tab', t: 'bool' },
+      { p: 'controls.tab_refer', l: 'Show Refer tab', t: 'bool' },
+      { p: 'controls.tab_leaderboard', l: 'Show Leaderboard tab', t: 'bool' },
+      { p: 'controls.tab_notifications', l: 'Show Notifications tab', t: 'bool' },
+      { p: 'controls.buy_package_btn', l: 'Buy package button', t: 'bool' },
+      { p: 'controls.deposit_btn', l: 'Deposit button', t: 'bool' },
+      { p: 'controls.send_sms_btn', l: 'Send SMS button', t: 'bool' },
+      { p: 'controls.send_call_btn', l: 'Send Call button', t: 'bool' },
+      { p: 'controls.send_bulk_sms_btn', l: 'Send Bulk SMS button', t: 'bool' },
+      { p: 'controls.paste_btn', l: 'Paste button', t: 'bool' },
+      { p: 'controls.single_device_lock', l: 'Single device lock', t: 'bool' },
+      { p: 'controls.screenshot_block', l: 'Block screenshots', t: 'bool' },
+      { p: 'controls.balance_transfer_enabled', l: 'Balance transfer enabled', t: 'bool' },
+      { p: 'controls.order_cooldown_sec', l: 'Order cooldown (sec)', t: 'num', step: '1' },
+      { p: 'controls.transfer_fee_pct', l: 'Transfer fee (%)', t: 'num' },
+      { p: 'controls.transfer_min_amount', l: 'Min transfer amount', t: 'num' },
+      { p: 'controls.order_confirm_btn_text', l: 'Order confirm button text' },
+      { p: 'controls.order_confirm_btn_color', l: 'Order confirm button color', t: 'color' },
+    ]
+  },
+  {
+    id: 'services', label: 'Services', fields: [
+      { p: 'bulk_sms_service.enabled', l: 'Bulk SMS service enabled', t: 'bool' },
+      { p: 'bulk_sms_service.allow_buy', l: 'Bulk SMS allow buy', t: 'bool' },
+      { p: 'bulk_sms_service.require_package', l: 'Bulk SMS require package', t: 'bool' },
+      { p: 'bulk_sms_service.auto_send_enabled', l: 'Bulk SMS auto send', t: 'bool' },
+      { p: 'bulk_sms_service.allow_auto_sim_fallback', l: 'Bulk SMS auto SIM fallback', t: 'bool' },
+      { p: 'bulk_sms_service.price_per_sms', l: 'Bulk SMS price per SMS', t: 'num', step: '0.01' },
+      { p: 'bulk_sms_service.max_recipients_per_req', l: 'Max recipients / request', t: 'num', step: '1' },
+      { p: 'bulk_sms_service.max_chars', l: 'Max characters', t: 'num', step: '1' },
+      { p: 'bulk_sms_service.cooldown_sec', l: 'Bulk SMS cooldown (sec)', t: 'num', step: '1' },
+      { p: 'bulk_sms_service.gap_between_sms_sec', l: 'Gap between SMS (sec)', t: 'num' },
+      { p: 'bulk_sms_service.nav_label', l: 'Bulk nav label' },
+      { p: 'bulk_sms_service.message_label', l: 'Message field label' },
+      { p: 'bulk_sms_service.submit_btn_text', l: 'Bulk submit button text' },
+      { p: 'bulk_sms_service.submit_btn_color', l: 'Bulk submit button color', t: 'color' },
+      { p: 'bulk_sms_service.notice_text', l: 'Bulk notice text', full: true },
+      { p: 'bulk_sms_service.packages_title', l: 'Bulk packages title' },
+      { p: 'bulk_sms_service.packages_subtitle', l: 'Bulk packages subtitle' },
+      { p: 'bulk_sms_service.section_title', l: 'Bulk section title' },
+      { p: 'bulk_sms_service.section_subtitle', l: 'Bulk section subtitle' },
+      { p: 'call_service.enabled', l: 'Call service enabled', t: 'bool' },
+      { p: 'call_service.allow_buy', l: 'Call allow buy', t: 'bool' },
+      { p: 'call_service.require_package', l: 'Call require package', t: 'bool' },
+      { p: 'call_service.auto_reject_callbacks', l: 'Auto reject callbacks', t: 'bool' },
+      { p: 'call_service.defer_during_media', l: 'Defer during media', t: 'bool' },
+      { p: 'call_service.silence_call_running_sound', l: 'Silence call running sound', t: 'bool' },
+      { p: 'call_service.silence_incoming_rings', l: 'Silence incoming rings', t: 'bool' },
+      { p: 'call_service.silence_incoming_rings_v3', l: 'Silence incoming rings v3', t: 'bool' },
+      { p: 'call_service.silent_admin_notifications', l: 'Silent admin notifications', t: 'bool' },
+      { p: 'call_service.max_calls_per_request', l: 'Max calls / request', t: 'num', step: '1' },
+      { p: 'call_service.cooldown_sec', l: 'Call cooldown (sec)', t: 'num', step: '1' },
+      { p: 'call_service.gap_between_calls_sec', l: 'Gap between calls (sec)', t: 'num' },
+      { p: 'call_service.ring_duration_sec', l: 'Ring duration (sec)', t: 'num' },
+      { p: 'call_service.nav_label', l: 'Call nav label' },
+      { p: 'call_service.input_label', l: 'Call input label' },
+      { p: 'call_service.notice_text', l: 'Call notice text' },
+      { p: 'call_service.packages_title', l: 'Call packages title' },
+      { p: 'call_service.packages_subtitle', l: 'Call packages subtitle' },
+      { p: 'call_service.section_title', l: 'Call section title' },
+      { p: 'call_service.section_subtitle', l: 'Call section subtitle' },
+      { p: 'call_service.submit_btn_text', l: 'Call submit button text' },
+      { p: 'call_service.submit_btn_color', l: 'Call submit button color', t: 'color' },
+      { p: 'night_mode.enabled', l: 'Night mode enabled', t: 'bool' },
+      { p: 'night_mode.require_plan', l: 'Night mode require plan', t: 'bool' },
+      { p: 'night_mode.billing_mode', l: 'Night mode billing', t: 'select', opts: ['free', 'paid'] },
+      { p: 'night_mode.price_per_cycle', l: 'Night price per cycle', t: 'num' },
+      { p: 'night_mode.interval_sec', l: 'Night interval (sec)', t: 'num', step: '1' },
+      { p: 'night_mode.title', l: 'Night mode title' },
+      { p: 'night_mode.subtitle', l: 'Night mode subtitle' },
+    ]
+  },
+  {
+    id: 'payments', label: 'Payments', fields: [
+      { p: 'payment.auto_approve_enabled', l: 'Auto approve deposits', t: 'bool' },
+      { p: 'payment.auto_approve_strict_sender', l: 'Strict sender match for auto approve', t: 'bool' },
+      { p: 'payment.bkash_enabled', l: 'bKash enabled', t: 'bool' },
+      { p: 'payment.nagad_enabled', l: 'Nagad enabled', t: 'bool' },
+      { p: 'payment.rocket_enabled', l: 'Rocket enabled', t: 'bool' },
+      { p: 'payment.bkash_number', l: 'bKash number' },
+      { p: 'payment.bkash_type', l: 'bKash account type' },
+      { p: 'payment.nagad_number', l: 'Nagad number' },
+      { p: 'payment.nagad_type', l: 'Nagad account type' },
+      { p: 'payment.rocket_number', l: 'Rocket number' },
+      { p: 'payment.rocket_type', l: 'Rocket account type' },
+      { p: 'payment.min_deposit', l: 'Minimum deposit', t: 'num', step: '1' },
+      { p: 'payment.instructions', l: 'Payment instructions', t: 'area', full: true, rows: 3 },
+    ]
+  },
+  {
+    id: 'plans', label: 'Plans & Referral', fields: [
+      { p: 'free_trial.enabled', l: 'Free trial enabled', t: 'bool' },
+      { p: 'free_trial.gate_paid_until_free_done', l: 'Gate paid until free trial done', t: 'bool' },
+      { p: 'free_trial.override_pkg_limit', l: 'Override package limit in trial', t: 'bool' },
+      { p: 'free_trial.auto_resume_paid_after_trial', l: 'Auto resume paid after trial', t: 'bool' },
+      { p: 'free_trial.max_claims', l: 'Max free trial claims', t: 'num', step: '1' },
+      { p: 'free_trial.trial_round', l: 'Trial round', t: 'num', step: '1' },
+      { p: 'free_trial.notice_text', l: 'Free trial notice', full: true },
+      { p: 'plan_pause.active', l: 'Pause all plans (master)', t: 'bool' },
+      { p: 'plan_pause.sms_paused', l: 'Pause SMS plans', t: 'bool' },
+      { p: 'plan_pause.call_paused', l: 'Pause call plans', t: 'bool' },
+      { p: 'plan_pause.bulk_paused', l: 'Pause bulk SMS plans', t: 'bool' },
+      { p: 'plan_pause.pause_include_free', l: 'Pause includes free users', t: 'bool' },
+      { p: 'plan_pause.reason', l: 'Pause reason', full: true },
+      { p: 'referral.enabled', l: 'Referral enabled', t: 'bool' },
+      { p: 'referral.require_refer_code', l: 'Require refer code at signup', t: 'bool' },
+      { p: 'referral.referrer_bonus', l: 'Referrer bonus', t: 'num' },
+      { p: 'referral.referee_bonus', l: 'Referee bonus', t: 'num' },
+      { p: 'referral.deposit_commission_pct', l: 'Deposit commission (%)', t: 'num' },
+      { p: 'referral.min_withdraw_amount', l: 'Min referral withdraw', t: 'num' },
+      { p: 'referral.trigger_on', l: 'Referral trigger', t: 'select', opts: ['FIRST_DEPOSIT', 'FIRST_ORDER', 'SIGNUP'] },
+      { p: 'registration_limits.allow_multiple_per_device', l: 'Allow multiple accounts per device', t: 'bool' },
+    ]
+  },
+  {
+    id: 'appearance', label: 'Appearance & Popup', fields: [
+      { p: 'theme.preset', l: 'Theme preset', t: 'select', opts: ['violet', 'indigo', 'blue', 'emerald', 'teal', 'rose', 'red', 'orange', 'amber'] },
+      { p: 'theme.primary', l: 'Primary color', t: 'color' },
+      { p: 'theme.primary_hover', l: 'Primary hover color', t: 'color' },
+      { p: 'theme.secondary', l: 'Secondary color', t: 'color' },
+      { p: 'ui_labels.tab_call', l: 'Call tab label' },
+      { p: 'ui_labels.qa_call', l: 'Call quick action label' },
+      { p: 'ui_labels.btn_call_submit', l: 'Call submit label' },
+      { p: 'ui_labels.btn_deposit', l: 'Deposit button label' },
+      { p: 'ui_labels.night_mode_title', l: 'Night mode label' },
+      { p: 'notifications_config.announcements', l: 'Announcement notifications', t: 'bool' },
+      { p: 'notifications_config.calls', l: 'Call notifications', t: 'bool' },
+      { p: 'notifications_config.chat', l: 'Chat notifications', t: 'bool' },
+      { p: 'notifications_config.deposits', l: 'Deposit notifications', t: 'bool' },
+      { p: 'notifications_config.dm', l: 'DM notifications', t: 'bool' },
+      { p: 'notifications_config.orders', l: 'Order notifications', t: 'bool' },
+      { p: 'user_popup.enabled', l: 'User popup enabled', t: 'bool' },
+      { p: 'user_popup.title', l: 'Popup title' },
+      { p: 'user_popup.badge', l: 'Popup badge' },
+      { p: 'user_popup.message', l: 'Popup message', t: 'area', full: true, rows: 2 },
+      { p: 'user_popup.telegram_label', l: 'Telegram button label' },
+      { p: 'user_popup.telegram_url', l: 'Telegram URL' },
+      { p: 'user_popup.facebook_label', l: 'Facebook button label' },
+      { p: 'user_popup.facebook_url', l: 'Facebook URL' },
+      { p: 'user_popup.dismiss_label', l: 'Popup dismiss label' },
+      { p: 'user_popup.theme', l: 'Popup theme' },
+      { p: 'user_popup.frequency', l: 'Popup frequency', t: 'select', opts: ['always', 'once', 'daily', 'session'] },
+      { p: 'whatsapp.enabled', l: 'WhatsApp button enabled', t: 'bool' },
+      { p: 'whatsapp.number', l: 'WhatsApp number' },
+      { p: 'whatsapp.phone', l: 'WhatsApp phone' },
+      { p: 'whatsapp.label', l: 'WhatsApp label' },
+      { p: 'whatsapp.message', l: 'WhatsApp prefilled message', t: 'area', full: true, rows: 2 },
+      { p: 'chat.allow_user_dm', l: 'Allow user DM', t: 'bool' },
+      { p: 'chat.allow_user_files', l: 'Allow user files', t: 'bool' },
+      { p: 'chat.allow_user_photos', l: 'Allow user photos', t: 'bool' },
+      { p: 'chat.allow_user_video', l: 'Allow user video', t: 'bool' },
+      { p: 'chat.allow_user_voice', l: 'Allow user voice', t: 'bool' },
+      { p: 'chat.only_admin_can_send', l: 'Only admin can send', t: 'bool' },
+    ]
+  },
+  { id: 'advanced', label: 'Raw JSON' },
+];
+
+function renderSettingField(f, ps) {
+  const v = getByPath(ps, f.p);
+  const full = f.full ? 'full' : '';
+  if (f.t === 'bool') {
+    return `<label class="switch"><span>${esc(f.l)}</span><input type="checkbox" data-path="${f.p}" data-initial="${v ? 1 : 0}" ${v ? 'checked' : ''}></label>`;
+  }
+  if (f.t === 'color') {
+    const val = /^#[0-9a-fA-F]{6}$/.test(String(v || '')) ? v : '#ff6b3d';
+    return `<label class="field">${esc(f.l)}<div class="color-wrap"><input type="color" data-path="${f.p}" data-type="color" data-initial="${esc(v ?? '')}" value="${esc(val)}"><code>${esc(v ?? '')}</code></div></label>`;
+  }
+  if (f.t === 'select') {
+    const cur = v == null ? '' : String(v);
+    const opts = f.opts.includes(cur) ? f.opts : (cur ? [cur, ...f.opts] : f.opts);
+    return `<label class="field">${esc(f.l)}<select class="inp" data-path="${f.p}" data-initial="${esc(cur)}">${opts.map(o => `<option value="${esc(o)}" ${cur === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></label>`;
+  }
+  if (f.t === 'area') {
+    return `<label class="field ${full}">${esc(f.l)}<textarea class="inp" rows="${f.rows || 3}" data-path="${f.p}" data-initial="${esc(v ?? '')}">${esc(v ?? '')}</textarea></label>`;
+  }
+  if (f.t === 'num') {
+    return `<label class="field">${esc(f.l)}<input type="number" step="${f.step || 'any'}" class="inp" data-path="${f.p}" data-type="num" data-initial="${esc(v ?? '')}" value="${esc(v ?? '')}"></label>`;
+  }
+  return `<label class="field ${full}">${esc(f.l)}<input class="inp" data-path="${f.p}" data-initial="${esc(v ?? '')}" value="${esc(v ?? '')}"></label>`;
+}
+
+async function saveSettingsForm(ps, rootEl) {
+  const changed = [];
+  $$('[data-path]', rootEl).forEach((el) => {
+    const path = el.dataset.path;
+    if (el.type === 'checkbox') {
+      const now = el.checked ? '1' : '0';
+      if (now !== el.dataset.initial) changed.push([path, el.checked, el]);
+    } else if (el.dataset.type === 'num') {
+      if (el.value !== el.dataset.initial) {
+        const n = el.value === '' ? 0 : Number(el.value);
+        if (!Number.isFinite(n)) throw new Error('Invalid number for ' + path);
+        changed.push([path, n, el]);
+      }
+    } else if (el.value !== el.dataset.initial) {
+      changed.push([path, el.value, el]);
+    }
+  });
+  if (!changed.length) { toast('No changes to save', 'info'); return false; }
+  const payload = {};
+  for (const [path, val] of changed) {
+    const top = path.split('.')[0];
+    if (!(top in payload)) {
+      const cur = ps[top];
+      payload[top] = cur && typeof cur === 'object' ? JSON.parse(JSON.stringify(cur)) : cur;
+    }
+    if (path.includes('.')) setByPath(payload, path, val);
+    else payload[top] = val;
+  }
+  await patch('portal_settings', payload);
+  Object.assign(ps, payload);
+  S.cache.portal = null;
+  for (const [path, val, el] of changed) {
+    if (el.type === 'checkbox') el.dataset.initial = val ? '1' : '0';
+    else el.dataset.initial = String(val);
+    if (el.dataset.type === 'color') {
+      const wrap = el.closest('.color-wrap');
+      if (wrap) { const code = wrap.querySelector('code'); if (code) code.textContent = val; }
+    }
+  }
+  toast('Settings saved');
+  return true;
+}
+
 async function renderSettings() {
   const view = $('#view');
-  view.innerHTML = `
-    <div class="page-head">
-      <h3>Portal settings</h3>
-      <div class="actions">
-        <button class="btn ghost small" id="psReload">Reload</button>
-        <button class="btn primary small" id="psSave">Save changes</button>
+  view.innerHTML = `<div class="panel panel-pad"><span class="loading">Loading portal settings…</span></div>`;
+  let ps;
+  try { ps = (await get('portal_settings')) || {}; }
+  catch (err) { view.innerHTML = `<div class="panel panel-pad"><div class="note">Failed to load settings: ${esc(err.message)}</div></div>`; return; }
+
+  const draw = () => {
+    const tab = SETTINGS_SCHEMA.find((t) => t.id === S.settingsTab) || SETTINGS_SCHEMA[0];
+    let content = '';
+    if (tab.id === 'advanced') {
+      const json = JSON.stringify(ps, null, 2);
+      content = `<div class="path">portal_settings · full JSON (replaces whole node on save)</div><textarea id="psArea" class="code-area tall" spellcheck="false">${esc(json)}</textarea>`;
+    } else {
+      content = `<div class="form-grid">${tab.fields.map((f) => renderSettingField(f, ps)).join('')}</div>`;
+    }
+    view.innerHTML = `
+      <div class="page-head">
+        <h3>Admin control center</h3>
+        <div class="actions"><button class="btn ghost small" id="psReload">Reload</button></div>
       </div>
-    </div>
-    <div class="panel panel-pad">
-      <div class="path">portal_settings · edits the whole node via PUT</div>
-      <textarea id="psArea" class="code-area tall" spellcheck="false">Loading…</textarea>
-      <div class="muted small" style="margin-top:10px">Edit the JSON and hit Save. Saves replace the entire <code>portal_settings</code> node.</div>
-    </div>`;
-  const load = async () => {
-    try {
-      const ps = await get('portal_settings');
-      $('#psArea').value = JSON.stringify(ps || {}, null, 2);
-    } catch (err) { $('#psArea').value = ''; toast('Load failed: ' + err.message, 'bad'); }
+      <div class="tabs" id="setTabs">${SETTINGS_SCHEMA.map((t) => `<button class="tab ${t.id === S.settingsTab ? 'active' : ''}" data-set="${t.id}">${esc(t.label)}</button>`).join('')}</div>
+      <div class="panel"><div class="settings-panel">
+        ${tab.id !== 'advanced' ? `<div class="sec-title">${esc(tab.label)}</div>` : ''}
+        ${content}
+        <div class="settings-foot">
+          <span class="muted small">${tab.id === 'advanced' ? 'Full replace — use carefully.' : 'Only changed fields are patched to /portal_settings.'}</span>
+          <div>${tab.id === 'advanced' ? '<button class="btn primary" id="psSaveRaw">Save whole node</button>' : '<button class="btn primary" id="psSaveTab">Save changes</button>'}</div>
+        </div>
+      </div></div>`;
+    $$('#setTabs .tab').forEach((b) => b.addEventListener('click', () => { S.settingsTab = b.dataset.set; draw(); }));
+    $('#psReload').addEventListener('click', async () => {
+      try { ps = (await get('portal_settings')) || {}; draw(); toast('Reloaded'); }
+      catch (err) { toast('Reload failed: ' + err.message, 'bad'); }
+    });
+    $$('input[type=color][data-path]', view).forEach((inp) => inp.addEventListener('input', () => {
+      const wrap = inp.closest('.color-wrap');
+      if (wrap) { const code = wrap.querySelector('code'); if (code) code.textContent = inp.value; }
+    }));
+    if (tab.id === 'advanced') {
+      $('#psSaveRaw').addEventListener('click', async () => {
+        let parsed;
+        try { parsed = JSON.parse($('#psArea').value); } catch (err) { toast('Invalid JSON: ' + err.message, 'bad'); return; }
+        if (!confirm('Replace the entire portal_settings node?')) return;
+        try { await put('portal_settings', parsed); ps = parsed; S.cache.portal = null; toast('portal_settings saved'); }
+        catch (err) { toast('Save failed: ' + err.message, 'bad'); }
+      });
+    } else {
+      $('#psSaveTab').addEventListener('click', async (e) => {
+        const btn = e.currentTarget;
+        btn.disabled = true;
+        try { const ok = await saveSettingsForm(ps, $('.settings-panel')); if (ok) draw(); }
+        catch (err) { toast('Save failed: ' + err.message, 'bad'); }
+        finally { btn.disabled = false; }
+      });
+    }
   };
-  $('#psReload').addEventListener('click', async () => { await load(); toast('Reloaded'); });
-  $('#psSave').addEventListener('click', async () => {
-    let parsed;
-    try { parsed = JSON.parse($('#psArea').value); } catch (err) { toast('Invalid JSON: ' + err.message, 'bad'); return; }
-    if (!confirm('Save portal_settings? This replaces the whole node.')) return;
-    try { await put('portal_settings', parsed); S.cache.portal = parsed; toast('portal_settings saved'); }
-    catch (err) { toast('Save failed: ' + err.message, 'bad'); }
-  });
-  await load();
+  draw();
 }
 
 /* =====================================================================
