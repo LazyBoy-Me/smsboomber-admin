@@ -131,6 +131,13 @@ const S = {
   announceFilter: '',
   planSeg: 'all', planSearch: '', planKey: 'all',
   settingsTab: 'general',
+  wdStatus: 'ALL', wdSearch: '',
+  srSearch: '', srStatus: 'ALL',
+  crTab: 'ALL', crStatus: 'ALL', crSearch: '',
+  chatTab: 'messages', chatSearch: '',
+  postTab: 'latest', postSearch: '',
+  refTab: 'promo', refSearch: '',
+  auditSearch: '',
 };
 
 /* ---------- nav ---------- */
@@ -147,32 +154,60 @@ const ICONS = {
   db: '<ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/><path d="M4 11.5v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',
   card: '<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/><path d="M6.5 15h4"/>',
   tag: '<path d="M20.5 13.5l-7 7a2 2 0 0 1-2.8 0L3 12.8V3h9.8l7.7 7.7a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
+  cash: '<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 10v4"/><path d="M18 10v4"/>',
+  bolt: '<path d="M13 2.5L4.5 13.5H11l-1 8 8.5-11H12l1-8z"/>',
+  phone: '<path d="M5 3.5h3.5L10 8l-2.2 1.6a12 12 0 0 0 6.6 6.6L16 14l4.5 1.5V19a2 2 0 0 1-2 2A15.5 15.5 0 0 1 3 5.5a2 2 0 0 1 2-2z"/>',
+  shield: '<path d="M12 2.5l8 3v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10v-6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+  chat: '<path d="M4 5h16a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 20 17H10l-5 3.5V17H4a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 4 5z"/>',
+  flag: '<path d="M5 21V4"/><path d="M5 5h11l-2 4 2 4H5"/>',
+  admin: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.8 3-5.5 7-5.5s7 1.7 7 5.5"/><path d="M18.5 4l1 2 2 .3-1.5 1.4.4 2-1.9-1-1.9 1 .4-2L15.5 6.3l2-.3 1-2z"/>',
+  list: '<path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/>',
+  trash: '<path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6.5 7l1 13h9l1-13"/><path d="M10 11v6"/><path d="M14 11v6"/>',
+  swap: '<path d="M4 8h14"/><path d="M14.5 4.5L18 8l-3.5 3.5"/><path d="M20 16H6"/><path d="M9.5 12.5L6 16l3.5 3.5"/>',
 };
 function icon(name) {
   return `<svg viewBox="0 0 24 24">${ICONS[name] || ''}</svg>`;
 }
 const NAV = [
+  { head: 'Overview' },
   { id: 'dashboard', label: 'Dashboard', icon: 'grid', sub: 'live overview' },
   { id: 'users', label: 'Users', icon: 'users', sub: 'balances, profiles, sessions' },
   { id: 'plans', label: 'Plans & Subscribers', icon: 'card', sub: 'who bought which plan, SMS left, expiry' },
+  { head: 'Finance' },
   { id: 'deposits', label: 'Deposits', icon: 'inbox', sub: 'approve, reject, credit' },
+  { id: 'withdrawals', label: 'Referral Withdrawals', icon: 'cash', sub: 'approve or reject payout requests' },
   { id: 'transactions', label: 'Transactions', icon: 'arrows', sub: 'wallet history' },
-  { id: 'devices', label: 'Devices', icon: 'device', sub: 'registered devices' },
-  { sep: true },
+  { id: 'transfers', label: 'Balance Transfers', icon: 'swap', sub: 'user-to-user transfer records' },
+  { id: 'paymentsms', label: 'Payment SMS', icon: 'shield', sub: 'verified payment SMS used by auto-approve' },
+  { head: 'Orders' },
+  { id: 'requests', label: 'SMS Requests', icon: 'bolt', sub: 'service requests & bot replies' },
+  { id: 'callreq', label: 'Call & Bulk SMS', icon: 'phone', sub: 'call campaigns & custom bulk SMS jobs' },
+  { head: 'Content' },
   { id: 'announcements', label: 'Announcements', icon: 'megaphone', sub: 'push notices' },
+  { id: 'posts', label: 'Community Posts', icon: 'flag', sub: 'live feed moderation' },
+  { id: 'chatmod', label: 'Chat Moderation', icon: 'chat', sub: 'community chat, mute & DM block' },
+  { id: 'referrals', label: 'Promo & Referrals', icon: 'tag', sub: 'promo codes, user codes, refer log' },
   { id: 'blacklist', label: 'Blacklist', icon: 'ban', sub: 'blocked numbers' },
-  { id: 'settings', label: 'Portal Settings', icon: 'sliders', sub: 'app config & flags' },
-  { id: 'packages', label: 'Packages', icon: 'tag', sub: 'plan prices, qty, duration' },
+  { head: 'Config' },
+  { id: 'settings', label: 'Admin Control Center', icon: 'sliders', sub: 'every app setting & toggle' },
+  { id: 'packages', label: 'Packages', icon: 'card', sub: 'plan prices, qty, duration' },
   { id: 'releases', label: 'App Releases', icon: 'box', sub: 'APK releases in RTDB' },
-  { sep: true },
+  { head: 'System' },
+  { id: 'admins', label: 'Admins', icon: 'admin', sub: 'add or remove admin UIDs' },
+  { id: 'devices', label: 'Devices', icon: 'device', sub: 'registered devices' },
+  { id: 'calldevices', label: 'Call Devices', icon: 'phone', sub: 'admin devices serving calls' },
+  { id: 'audit', label: 'Audit Logs', icon: 'list', sub: 'admin activity history' },
+  { id: 'deleted', label: 'Deleted Accounts', icon: 'trash', sub: 'deleted account tombstones' },
   { id: 'database', label: 'Database', icon: 'db', sub: 'raw node browser' },
 ];
 const PAGE_META = Object.fromEntries(NAV.filter(n => n.id).map(n => [n.id, n]));
 
 function buildNav() {
-  $('#nav').innerHTML = NAV.map((n) => n.sep
-    ? '<div class="nav-sep"></div>'
-    : `<button class="nav-item ${S.page === n.id ? 'active' : ''}" data-page="${n.id}">${icon(n.icon)}<span>${esc(n.label)}</span></button>`
+  $('#nav').innerHTML = NAV.map((n) => n.head
+    ? `<div class="nav-head">${esc(n.head)}</div>`
+    : n.sep
+      ? '<div class="nav-sep"></div>'
+      : `<button class="nav-item ${S.page === n.id ? 'active' : ''}" data-page="${n.id}">${icon(n.icon)}<span>${esc(n.label)}</span></button>`
   ).join('');
   $$('#nav .nav-item').forEach((b) => b.addEventListener('click', () => {
     closeSidebar();
@@ -188,13 +223,25 @@ const RENDERERS = {
   users: renderUsers,
   plans: renderPlans,
   deposits: renderDeposits,
+  withdrawals: renderWithdrawals,
   transactions: renderTransactions,
+  transfers: renderTransfers,
+  paymentsms: renderPaymentSms,
+  requests: renderServiceRequests,
+  callreq: renderCallRequests,
   devices: renderDevices,
   announcements: renderAnnouncements,
+  posts: renderCommunityPosts,
+  chatmod: renderChatModeration,
+  referrals: renderPromoReferrals,
   blacklist: renderBlacklist,
   settings: renderSettings,
   packages: renderPackages,
   releases: renderReleases,
+  admins: renderAdmins,
+  calldevices: renderCallDevices,
+  audit: renderAuditLogs,
+  deleted: renderDeletedAccounts,
   database: renderDatabase,
 };
 function go(page) {
@@ -243,16 +290,19 @@ async function renderDashboard() {
     { label: 'Users', n: 'users', sub: 'registered accounts', page: 'users' },
     { label: 'Devices', n: 'devices', sub: 'device records', page: 'devices' },
     { label: 'Deposit Requests', n: 'deposit_requests', sub: 'payment submissions', page: 'deposits' },
-    { label: 'Call Requests', n: 'call_requests', sub: 'call campaigns', page: 'database' },
+    { label: 'Referral Withdrawals', n: 'referral_withdrawals', sub: 'payout requests', page: 'withdrawals' },
+    { label: 'SMS Requests', n: 'service_requests', sub: 'dispatch orders', page: 'requests' },
+    { label: 'Call & Bulk SMS', n: 'call_requests', sub: 'call & bulk jobs', page: 'callreq' },
+    { label: 'Community Posts', n: 'community_posts', sub: 'live feed', page: 'posts' },
+    { label: 'Admins', n: 'admins', sub: 'admin UIDs', page: 'admins' },
   ];
   $('#dashCards').innerHTML = cards.map(c => `
-    <div class="metric" data-goto="${c.page}" ${c.page === 'database' ? `data-node="call_requests"` : ''}>
+    <div class="metric" data-goto="${c.page}">
       <div class="lbl2">${esc(c.label)}</div>
       <div class="num">${esc(val(c.n))}</div>
       <div class="sub">${esc(c.sub)}</div>
     </div>`).join('');
   $$('#dashCards .metric').forEach(el => el.addEventListener('click', () => {
-    if (el.dataset.node) S.dbNode = el.dataset.node;
     go(el.dataset.goto);
   }));
 
@@ -644,45 +694,151 @@ async function openPlanModal(uid) {
 /* =====================================================================
    PACKAGES
    ===================================================================== */
+const PKG_CATS = [['sms', 'SMS plan'], ['call', 'Call plan'], ['combo', 'Combo (SMS + Call + Bulk)'], ['bulk_sms', 'Bulk SMS plan']];
+function pkgTab() { return S.pkgTab || 'packages'; }
 async function renderPackages() {
   const view = $('#view');
-  view.innerHTML = `
-    <div class="page-head">
-      <h3>Packages &amp; prices</h3>
-      <div class="actions">
-        <button class="btn ghost small" id="pkgReload">Reload</button>
-        <button class="btn primary small" id="pkgSave">Save both</button>
-      </div>
-    </div>
-    <div class="note">এখানে /packages আর /call_packages এডিট করলে অ্যাপের প্ল্যান লিস্ট, দাম, SMS কোটো আর মেয়াদ বদলে যাবে।</div>
-    <div class="panel panel-pad" style="margin-bottom:14px">
-      <div class="path">packages · SMS / combo / bulk plans</div>
-      <textarea id="pkgArea" class="code-area" spellcheck="false">Loading…</textarea>
-    </div>
-    <div class="panel panel-pad">
-      <div class="path">call_packages · call plans</div>
-      <textarea id="cpkgArea" class="code-area" spellcheck="false">Loading…</textarea>
-    </div>`;
+  view.innerHTML = `<div class="panel panel-pad"><span class="loading">Loading packages…</span></div>`;
+  let store = { packages: {}, call_packages: {} };
   const load = async () => {
     try {
       const [pk, cpk] = await Promise.all([get('packages'), get('call_packages')]);
-      $('#pkgArea').value = JSON.stringify(pk || {}, null, 2);
-      $('#cpkgArea').value = JSON.stringify(cpk || {}, null, 2);
-    } catch (err) { toast('Load failed: ' + err.message, 'bad'); }
-  };
-  $('#pkgReload').addEventListener('click', async () => { await load(); toast('Reloaded'); });
-  $('#pkgSave').addEventListener('click', async () => {
-    let pk, cpk;
-    try { pk = JSON.parse($('#pkgArea').value); cpk = JSON.parse($('#cpkgArea').value); }
-    catch (err) { toast('Invalid JSON: ' + err.message, 'bad'); return; }
-    if (!confirm('Save /packages and /call_packages?')) return;
-    try {
-      await Promise.all([put('packages', pk), put('call_packages', cpk)]);
+      store = { packages: pk || {}, call_packages: cpk || {} };
       S.cache.packages = null;
-      toast('Packages saved');
-    } catch (err) { toast('Save failed: ' + err.message, 'bad'); }
-  });
+      draw();
+    } catch (err) { view.innerHTML = `<div class="panel panel-pad"><div class="note">Failed to load packages: ${esc(err.message)}</div></div>`; }
+  };
+  const draw = () => {
+    const tab = pkgTab();
+    view.innerHTML = `
+      <div class="page-head">
+        <h3>Packages &amp; prices</h3>
+        <div class="actions">
+          <button class="btn ghost small" id="pkgReload">Reload</button>
+          ${tab !== 'raw' ? '<button class="btn primary small" id="pkgNew">+ Add package</button>' : '<button class="btn primary small" id="pkgSaveRaw">Save both nodes</button>'}
+        </div>
+      </div>
+      <div class="tabs" id="pkgTabs">
+        <button class="tab ${tab === 'packages' ? 'active' : ''}" data-tab="packages">SMS / Combo / Bulk <span class="n">${Object.keys(store.packages).length}</span></button>
+        <button class="tab ${tab === 'call_packages' ? 'active' : ''}" data-tab="call_packages">Call plans <span class="n">${Object.keys(store.call_packages).length}</span></button>
+        <button class="tab ${tab === 'raw' ? 'active' : ''}" data-tab="raw">Raw JSON</button>
+      </div>
+      <div id="pkgContent"></div>`;
+    $$('#pkgTabs .tab').forEach(b => b.addEventListener('click', () => { S.pkgTab = b.dataset.tab; draw(); }));
+    $('#pkgReload').addEventListener('click', async () => { await load(); toast('Reloaded'); });
+    const content = $('#pkgContent');
+    if (tab === 'raw') {
+      content.innerHTML = `
+        <div class="note">উপরের কার্ড এডিটর ব্যবহার করলে এই raw JSON দেখতে হবে না। তবে bulk change দরকার হলে এখান থেকে পুরো node save করতে পারেন।</div>
+        <div class="panel panel-pad" style="margin-bottom:14px"><div class="path">packages · SMS / combo / bulk plans</div><textarea id="pkgArea" class="code-area" spellcheck="false">${esc(JSON.stringify(store.packages, null, 2))}</textarea></div>
+        <div class="panel panel-pad"><div class="path">call_packages · call plans</div><textarea id="cpkgArea" class="code-area" spellcheck="false">${esc(JSON.stringify(store.call_packages, null, 2))}</textarea></div>`;
+      $('#pkgSaveRaw').addEventListener('click', async () => {
+        let pk, cpk;
+        try { pk = JSON.parse($('#pkgArea').value); cpk = JSON.parse($('#cpkgArea').value); }
+        catch (err) { toast('Invalid JSON: ' + err.message, 'bad'); return; }
+        if (!confirm('Replace /packages and /call_packages? Existing plans with same keys will be overwritten.')) return;
+        try { await Promise.all([put('packages', pk), put('call_packages', cpk)]); toast('Packages saved'); await load(); }
+        catch (err) { toast('Save failed: ' + err.message, 'bad'); }
+      });
+    } else {
+      const map = store[tab] || {};
+      const entries = Object.entries(map);
+      content.innerHTML = `<div class="panel"><div class="pkg-grid">${entries.length ? entries.map(([key, p]) => {
+        p = p || {};
+        const isCall = tab === 'call_packages';
+        const bits = [];
+        if (p.price !== undefined) bits.push(`৳${esc(String(p.price))}`);
+        if (isCall || p.qty !== undefined) bits.push(p.unlimited ? '∞ quantity' : `${esc(String(p.qty ?? 0))} qty`);
+        if (p.callsPerRequest !== undefined) bits.push(`${esc(String(p.callsPerRequest))} calls/request`);
+        if (p.callUnlimited || p.callQty !== undefined) bits.push(p.callUnlimited ? 'unlimited calls' : `${esc(String(p.callQty ?? 0))} calls`);
+        if (p.bulkSmsUnlimited || p.bulkSmsQty !== undefined) bits.push(p.bulkSmsUnlimited ? 'unlimited bulk SMS' : `${esc(String(p.bulkSmsQty ?? 0))} bulk SMS`);
+        if (p.durationHours !== undefined) bits.push(`${esc(String(p.durationHours))}h`);
+        if (p.maxClaims !== undefined || p.limit !== undefined) bits.push(`max claims ${esc(String(p.maxClaims ?? p.limit))}`);
+        return `<div class="pkg-card" data-key="${esc(key)}">
+          <div class="top"><span class="nm">${esc(p.name || key)}</span><span class="pkg-price">${esc(p.price !== undefined ? '৳' + p.price : '')}</span></div>
+          <div class="muted small"><code>${esc(key)}</code>${p.category ? ` · ${esc(p.category)}` : ''}${p.featured ? ' · featured' : ''}${p.badge ? ` · ${esc(p.badge)}` : ''}</div>
+          <div class="meta">${bits.join(' · ') || 'No plan quantities set'}</div>
+          ${p.description ? `<div class="muted small">${esc(shortText(p.description, 90))}</div>` : ''}
+          <div class="foot"><button class="btn small" data-edit="${esc(key)}">Edit</button><button class="btn danger small" data-del="${esc(key)}">Delete</button></div>
+        </div>`;
+      }).join('') : '<div class="empty">No packages in this node yet.</div>'}</div></div>`;
+      $('#pkgNew').addEventListener('click', () => openPackageModal(tab, null, load));
+      $$('[data-edit]', content).forEach(b => b.addEventListener('click', () => openPackageModal(tab, b.dataset.edit, load)));
+      $$('[data-del]', content).forEach(b => b.addEventListener('click', async () => {
+        const key = b.dataset.del;
+        if (!confirm(`Delete package ${key} from /${tab}? Users with this active plan keep their plan data, but it will disappear from store.`)) return;
+        try { await del(`${tab}/${seg(key)}`); toast('Package deleted'); await load(); }
+        catch (err) { toast('Delete failed: ' + err.message, 'bad'); }
+      }));
+    }
+  };
   await load();
+}
+function openPackageModal(node, key, after) {
+  (key ? get(`${node}/${seg(key)}`).catch(() => null) : Promise.resolve(null)).then((p) => {
+    const isNew = !key;
+    const d = (p && typeof p === 'object') ? { ...p } : { name: '', category: node === 'call_packages' ? 'call' : 'sms', price: 0, qty: 0, unlimited: false, durationHours: 24, featured: false };
+    const cats = PKG_CATS.map(([v]) => v);
+    const curCat = String(d.category || (node === 'call_packages' ? 'call' : 'sms')).toLowerCase();
+    const catOpts = cats.includes(curCat) ? PKG_CATS : [...PKG_CATS, [curCat, curCat]];
+    const body = `
+      <div class="path">${esc(node)}/${esc(key || '<new key>')}</div>
+      <div class="form-grid">
+        <label class="field">Package key<input id="pkf_key" class="inp" value="${esc(key || '')}" placeholder="pkg_6" ${key ? 'readonly' : ''}></label>
+        <label class="field">Name<input id="pkf_name" class="inp" value="${esc(d.name || '')}"></label>
+        <label class="field">Category<select id="pkf_category" class="inp">${catOpts.map(([v, l]) => `<option value="${v}" ${curCat === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
+        <label class="field">Price (৳)<input id="pkf_price" class="inp" type="number" step="any" value="${esc(d.price ?? 0)}"></label>
+        <label class="field">Quantity (SMS / calls)<input id="pkf_qty" class="inp" type="number" step="1" value="${esc(d.qty ?? 0)}"></label>
+        <label class="field">Duration (hours)<input id="pkf_durationHours" class="inp" type="number" step="any" value="${esc(d.durationHours ?? 0)}"></label>
+        <label class="field">Badge<input id="pkf_badge" class="inp" value="${esc(d.badge || '')}" placeholder="POPULAR"></label>
+        <label class="field">Button text<input id="pkf_btnText" class="inp" value="${esc(d.btnText || '')}" placeholder="Buy Now"></label>
+        <label class="field">Calls per request<input id="pkf_callsPerRequest" class="inp" type="number" step="1" value="${esc(d.callsPerRequest ?? '')}"></label>
+        <label class="field">Call quantity<input id="pkf_callQty" class="inp" type="number" step="1" value="${esc(d.callQty ?? '')}"></label>
+        <label class="field">Bulk SMS quantity<input id="pkf_bulkSmsQty" class="inp" type="number" step="1" value="${esc(d.bulkSmsQty ?? '')}"></label>
+        <label class="field">Max claims (trial)<input id="pkf_maxClaims" class="inp" type="number" step="1" value="${esc(d.maxClaims ?? d.limit ?? '')}"></label>
+        <label class="field">Accent color<input id="pkf_accentColor" class="inp" value="${esc(d.accentColor || '')}" placeholder="#F97316"></label>
+        <label class="field full">Description<textarea id="pkf_description" class="inp" rows="2">${esc(d.description || '')}</textarea></label>
+        <label class="check-row"><input type="checkbox" id="pkf_unlimited" ${d.unlimited ? 'checked' : ''}> Unlimited quantity</label>
+        <label class="check-row"><input type="checkbox" id="pkf_callUnlimited" ${d.callUnlimited ? 'checked' : ''}> Unlimited calls</label>
+        <label class="check-row"><input type="checkbox" id="pkf_bulkSmsUnlimited" ${d.bulkSmsUnlimited ? 'checked' : ''}> Unlimited bulk SMS</label>
+        <label class="check-row"><input type="checkbox" id="pkf_featured" ${d.featured ? 'checked' : ''}> Featured</label>
+      </div>`;
+    const footer = `<span class="spacer"></span><button class="btn ghost" data-close>Cancel</button><button id="pkfSave" class="btn primary">Save package</button>`;
+    openModal({ title: isNew ? 'New package · ' + node : 'Edit package · ' + key, body, footer, wide: true });
+    $('#pkfSave').addEventListener('click', async () => {
+      const k = key || $('#pkf_key').value.trim();
+      if (!k) { toast('Package key required', 'bad'); return; }
+      if (/[.#$\[\]\/]/.test(k)) { toast('Key cannot contain . # $ [ ] /', 'bad'); return; }
+      const numOrUndef = (id) => { const v = $('#' + id).value; return v === '' ? undefined : Number(v); };
+      const out = { ...d };
+      out.name = $('#pkf_name').value.trim() || k;
+      out.category = $('#pkf_category').value;
+      out.price = Number($('#pkf_price').value || 0);
+      out.qty = Number($('#pkf_qty').value || 0);
+      out.durationHours = Number($('#pkf_durationHours').value || 0);
+      out.featured = $('#pkf_featured').checked;
+      out.unlimited = $('#pkf_unlimited').checked;
+      out.callUnlimited = $('#pkf_callUnlimited').checked;
+      out.bulkSmsUnlimited = $('#pkf_bulkSmsUnlimited').checked;
+      const strFields = [['badge', 'badge'], ['btnText', 'btnText'], ['description', 'description'], ['accentColor', 'accentColor']];
+      for (const [id, f] of strFields) {
+        const v = $('#pkf_' + id).value.trim();
+        if (v) out[f] = v; else delete out[f];
+      }
+      const numFields = [['callsPerRequest', 'callsPerRequest'], ['callQty', 'callQty'], ['bulkSmsQty', 'bulkSmsQty']];
+      for (const [id, f] of numFields) {
+        const v = numOrUndef('pkf_' + id);
+        if (v === undefined || Number.isNaN(v)) delete out[f]; else out[f] = v;
+      }
+      const mc = numOrUndef('pkf_maxClaims');
+      if (mc === undefined || Number.isNaN(mc)) { delete out.maxClaims; } else { out.maxClaims = mc; if (out.limit !== undefined) out.limit = mc; }
+      try {
+        await put(`${node}/${seg(k)}`, out);
+        S.cache.packages = null;
+        toast(isNew ? 'Package created' : 'Package saved'); closeModal(); if (after) await after();
+      } catch (err) { toast('Save failed: ' + err.message, 'bad'); }
+    });
+  }).catch(() => toast('Failed to load package', 'bad'));
 }
 
 /* quick controls on dashboard */
@@ -693,14 +849,26 @@ async function loadQuickControls() {
   try { ps = (await get('portal_settings')) || {}; }
   catch (err) { host.innerHTML = `<span class="muted">Failed to load controls</span>`; return; }
   const QUICK = [
-    ['maintenance', 'Maintenance mode'],
-    ['free_trial.enabled', 'Free trial'],
-    ['plan_pause.sms_paused', 'SMS service paused'],
-    ['plan_pause.call_paused', 'Call service paused'],
-    ['payment.auto_approve_enabled', 'Auto-approve deposits'],
-    ['chat.allow_user_dm', 'User DM enabled'],
+    ['service_active', 'SMS service active (master)', true],
+    ['maintenance', 'Maintenance mode', false],
+    ['allow_registration', 'Registration open', true],
+    ['free_trial.enabled', 'Free trial', true],
+    ['plan_pause.active', 'Pause all plans', false],
+    ['plan_pause.sms_paused', 'SMS plans paused', false],
+    ['plan_pause.call_paused', 'Call plans paused', false],
+    ['controls.tab_call', 'Call tab visible', true],
+    ['controls.tab_bulk_sms', 'Bulk SMS tab visible', true],
+    ['payment.auto_approve_enabled', 'Auto-approve deposits', false],
+    ['referral.enabled', 'Referral enabled', true],
+    ['app_update.force_lock', 'Force update lock', false],
+    ['chat.allow_user_dm', 'User DM enabled', true],
+    ['whatsapp.enabled', 'WhatsApp button', true],
   ];
-  host.innerHTML = QUICK.map(([p, l]) => `<label class="switch"><span>${esc(l)}</span><input type="checkbox" data-qp="${p}" ${getByPath(ps, p) ? 'checked' : ''}></label>`).join('');
+  host.innerHTML = QUICK.map(([p, l, def]) => {
+    const v = getByPath(ps, p);
+    const on = v === undefined ? !!def : !!v;
+    return `<label class="switch"><span>${esc(l)}</span><input type="checkbox" data-qp="${p}" ${on ? 'checked' : ''}></label>`;
+  }).join('');
   $$('#quickControls input[data-qp]').forEach((el) => {
     el.addEventListener('change', async () => {
       const path = el.dataset.qp;
@@ -1418,8 +1586,12 @@ const SETTINGS_SCHEMA = [
       { p: 'branding.footer_credit', l: 'Footer credit' },
       { p: 'branding.admin_name', l: 'Admin name' },
       { p: 'maintenance', l: 'Maintenance mode', t: 'bool' },
+      { p: 'service_active', l: 'SMS service active (master switch)', t: 'bool', def: true },
+      { p: 'allow_registration', l: 'Allow new registration', t: 'bool', def: true },
+      { p: 'free_plan_limit', l: 'Free plan claim limit', t: 'num', step: '1' },
       { p: 'controls.maintenance_message', l: 'Maintenance message', full: true },
       { p: 'controls.app_notice', l: 'App notice (home banner)', full: true },
+      { p: 'render_backend_url', l: 'Custom render backend URL (optional)', full: true },
       { p: 'app_update.enabled', l: 'App update enabled', t: 'bool' },
       { p: 'app_update.force_lock', l: 'Force lock (force update)', t: 'bool' },
       { p: 'app_update.auto_download', l: 'Auto download update', t: 'bool' },
@@ -1428,29 +1600,34 @@ const SETTINGS_SCHEMA = [
       { p: 'app_update.apk_version_code', l: 'APK version code', t: 'num', step: '1' },
       { p: 'app_update.package_name', l: 'Package name' },
       { p: 'app_update.release_id', l: 'Release ID' },
+      { p: 'app_update.source_type', l: 'Update source type' },
+      { p: 'app_update.size_mb', l: 'APK size (MB)' },
+      { p: 'app_update.chunk_count', l: 'APK chunk count', t: 'num', step: '1' },
       { p: 'app_update.download_url', l: 'Download URL', full: true },
+      { p: 'app_update.apk_sha256', l: 'APK SHA-256', full: true },
       { p: 'device_stats.total_downloaded', l: 'Total downloaded (counter)', t: 'num', step: '1' },
       { p: 'app_update.changelog', l: 'Changelog', t: 'area', full: true, rows: 3 },
     ]
   },
   {
     id: 'toggles', label: 'Toggles & Buttons', fields: [
-      { p: 'controls.tab_packages', l: 'Show Packages tab', t: 'bool' },
-      { p: 'controls.tab_wallet', l: 'Show Wallet tab', t: 'bool' },
-      { p: 'controls.tab_call', l: 'Show Call tab', t: 'bool' },
-      { p: 'controls.tab_bulk_sms', l: 'Show Bulk SMS tab', t: 'bool' },
-      { p: 'controls.tab_chat', l: 'Show Chat tab', t: 'bool' },
-      { p: 'controls.tab_history', l: 'Show History tab', t: 'bool' },
-      { p: 'controls.tab_refer', l: 'Show Refer tab', t: 'bool' },
-      { p: 'controls.tab_leaderboard', l: 'Show Leaderboard tab', t: 'bool' },
-      { p: 'controls.tab_notifications', l: 'Show Notifications tab', t: 'bool' },
-      { p: 'controls.buy_package_btn', l: 'Buy package button', t: 'bool' },
-      { p: 'controls.deposit_btn', l: 'Deposit button', t: 'bool' },
-      { p: 'controls.send_sms_btn', l: 'Send SMS button', t: 'bool' },
-      { p: 'controls.send_call_btn', l: 'Send Call button', t: 'bool' },
-      { p: 'controls.send_bulk_sms_btn', l: 'Send Bulk SMS button', t: 'bool' },
-      { p: 'controls.paste_btn', l: 'Paste button', t: 'bool' },
-      { p: 'controls.single_device_lock', l: 'Single device lock', t: 'bool' },
+      { p: 'controls.tab_packages', l: 'Show Packages tab', t: 'bool', def: true },
+      { p: 'controls.tab_wallet', l: 'Show Wallet tab', t: 'bool', def: true },
+      { p: 'controls.tab_call', l: 'Show Call tab', t: 'bool', def: true },
+      { p: 'controls.tab_bulk_sms', l: 'Show Bulk SMS tab', t: 'bool', def: true },
+      { p: 'controls.tab_chat', l: 'Show Chat tab', t: 'bool', def: true },
+      { p: 'controls.tab_history', l: 'Show History tab', t: 'bool', def: true },
+      { p: 'controls.tab_refer', l: 'Show Refer tab', t: 'bool', def: true },
+      { p: 'controls.tab_leaderboard', l: 'Show Leaderboard tab', t: 'bool', def: true },
+      { p: 'controls.tab_notifications', l: 'Show Notifications tab', t: 'bool', def: true },
+      { p: 'controls.register_btn', l: 'Register button', t: 'bool', def: true },
+      { p: 'controls.buy_package_btn', l: 'Buy package button', t: 'bool', def: true },
+      { p: 'controls.deposit_btn', l: 'Deposit button', t: 'bool', def: true },
+      { p: 'controls.send_sms_btn', l: 'Send SMS button', t: 'bool', def: true },
+      { p: 'controls.send_call_btn', l: 'Send Call button', t: 'bool', def: true },
+      { p: 'controls.send_bulk_sms_btn', l: 'Send Bulk SMS button', t: 'bool', def: true },
+      { p: 'controls.paste_btn', l: 'Paste button', t: 'bool', def: true },
+      { p: 'controls.single_device_lock', l: 'Single device lock', t: 'bool', def: true },
       { p: 'controls.screenshot_block', l: 'Block screenshots', t: 'bool' },
       { p: 'controls.balance_transfer_enabled', l: 'Balance transfer enabled', t: 'bool' },
       { p: 'controls.order_cooldown_sec', l: 'Order cooldown (sec)', t: 'num', step: '1' },
@@ -1462,18 +1639,20 @@ const SETTINGS_SCHEMA = [
   },
   {
     id: 'services', label: 'Services', fields: [
-      { p: 'bulk_sms_service.enabled', l: 'Bulk SMS service enabled', t: 'bool' },
+      { p: 'bulk_sms_service.enabled', l: 'Bulk SMS service enabled', t: 'bool', def: true },
       { p: 'bulk_sms_service.allow_buy', l: 'Bulk SMS allow buy', t: 'bool' },
       { p: 'bulk_sms_service.require_package', l: 'Bulk SMS require package', t: 'bool' },
-      { p: 'bulk_sms_service.auto_send_enabled', l: 'Bulk SMS auto send', t: 'bool' },
-      { p: 'bulk_sms_service.allow_auto_sim_fallback', l: 'Bulk SMS auto SIM fallback', t: 'bool' },
+      { p: 'bulk_sms_service.auto_send_enabled', l: 'Bulk SMS auto send', t: 'bool', def: true },
+      { p: 'bulk_sms_service.allow_auto_sim_fallback', l: 'Bulk SMS auto SIM fallback', t: 'bool', def: true },
       { p: 'bulk_sms_service.price_per_sms', l: 'Bulk SMS price per SMS', t: 'num', step: '0.01' },
       { p: 'bulk_sms_service.max_recipients_per_req', l: 'Max recipients / request', t: 'num', step: '1' },
       { p: 'bulk_sms_service.max_chars', l: 'Max characters', t: 'num', step: '1' },
       { p: 'bulk_sms_service.cooldown_sec', l: 'Bulk SMS cooldown (sec)', t: 'num', step: '1' },
       { p: 'bulk_sms_service.gap_between_sms_sec', l: 'Gap between SMS (sec)', t: 'num' },
       { p: 'bulk_sms_service.nav_label', l: 'Bulk nav label' },
+      { p: 'bulk_sms_service.qa_label', l: 'Bulk quick action label' },
       { p: 'bulk_sms_service.message_label', l: 'Message field label' },
+      { p: 'bulk_sms_service.recipients_label', l: 'Recipients field label' },
       { p: 'bulk_sms_service.submit_btn_text', l: 'Bulk submit button text' },
       { p: 'bulk_sms_service.submit_btn_color', l: 'Bulk submit button color', t: 'color' },
       { p: 'bulk_sms_service.notice_text', l: 'Bulk notice text', full: true },
@@ -1481,7 +1660,11 @@ const SETTINGS_SCHEMA = [
       { p: 'bulk_sms_service.packages_subtitle', l: 'Bulk packages subtitle' },
       { p: 'bulk_sms_service.section_title', l: 'Bulk section title' },
       { p: 'bulk_sms_service.section_subtitle', l: 'Bulk section subtitle' },
-      { p: 'call_service.enabled', l: 'Call service enabled', t: 'bool' },
+      { p: 'bulk_sms_service.sender_numbers', l: 'Bulk SMS SIM lines', t: 'list', mode: 'object', keyPrefix: 'bsnd_', cols: [
+        { k: 'label', l: 'Label' }, { k: 'number', l: 'Number' }, { k: 'phone', l: 'Phone' },
+        { k: 'enabled', l: 'Enabled', t: 'bool', def: true },
+      ] },
+      { p: 'call_service.enabled', l: 'Call service enabled', t: 'bool', def: true },
       { p: 'call_service.allow_buy', l: 'Call allow buy', t: 'bool' },
       { p: 'call_service.require_package', l: 'Call require package', t: 'bool' },
       { p: 'call_service.auto_reject_callbacks', l: 'Auto reject callbacks', t: 'bool' },
@@ -1503,6 +1686,10 @@ const SETTINGS_SCHEMA = [
       { p: 'call_service.section_subtitle', l: 'Call section subtitle' },
       { p: 'call_service.submit_btn_text', l: 'Call submit button text' },
       { p: 'call_service.submit_btn_color', l: 'Call submit button color', t: 'color' },
+      { p: 'call_service.sender_numbers', l: 'Call SIM lines', t: 'list', mode: 'object', keyPrefix: 'snd_', cols: [
+        { k: 'label', l: 'Label' }, { k: 'number', l: 'Number' }, { k: 'phone', l: 'Phone' },
+        { k: 'enabled', l: 'Enabled', t: 'bool', def: true }, { k: 'hasBalance', l: 'Has balance', t: 'bool', def: true },
+      ] },
       { p: 'night_mode.enabled', l: 'Night mode enabled', t: 'bool' },
       { p: 'night_mode.require_plan', l: 'Night mode require plan', t: 'bool' },
       { p: 'night_mode.billing_mode', l: 'Night mode billing', t: 'select', opts: ['free', 'paid'] },
@@ -1516,9 +1703,9 @@ const SETTINGS_SCHEMA = [
     id: 'payments', label: 'Payments', fields: [
       { p: 'payment.auto_approve_enabled', l: 'Auto approve deposits', t: 'bool' },
       { p: 'payment.auto_approve_strict_sender', l: 'Strict sender match for auto approve', t: 'bool' },
-      { p: 'payment.bkash_enabled', l: 'bKash enabled', t: 'bool' },
-      { p: 'payment.nagad_enabled', l: 'Nagad enabled', t: 'bool' },
-      { p: 'payment.rocket_enabled', l: 'Rocket enabled', t: 'bool' },
+      { p: 'payment.bkash_enabled', l: 'bKash enabled', t: 'bool', def: true },
+      { p: 'payment.nagad_enabled', l: 'Nagad enabled', t: 'bool', def: true },
+      { p: 'payment.rocket_enabled', l: 'Rocket enabled', t: 'bool', def: true },
       { p: 'payment.bkash_number', l: 'bKash number' },
       { p: 'payment.bkash_type', l: 'bKash account type' },
       { p: 'payment.nagad_number', l: 'Nagad number' },
@@ -1527,11 +1714,15 @@ const SETTINGS_SCHEMA = [
       { p: 'payment.rocket_type', l: 'Rocket account type' },
       { p: 'payment.min_deposit', l: 'Minimum deposit', t: 'num', step: '1' },
       { p: 'payment.instructions', l: 'Payment instructions', t: 'area', full: true, rows: 3 },
+      { p: 'payment.extra_gateways', l: 'Extra payment gateways (shown in app)', t: 'list', mode: 'array', cols: [
+        { k: 'name', l: 'Name' }, { k: 'number', l: 'Number' }, { k: 'type', l: 'Account type' },
+        { k: 'enabled', l: 'Enabled', t: 'bool', def: true },
+      ] },
     ]
   },
   {
     id: 'plans', label: 'Plans & Referral', fields: [
-      { p: 'free_trial.enabled', l: 'Free trial enabled', t: 'bool' },
+      { p: 'free_trial.enabled', l: 'Free trial enabled', t: 'bool', def: true },
       { p: 'free_trial.gate_paid_until_free_done', l: 'Gate paid until free trial done', t: 'bool' },
       { p: 'free_trial.override_pkg_limit', l: 'Override package limit in trial', t: 'bool' },
       { p: 'free_trial.auto_resume_paid_after_trial', l: 'Auto resume paid after trial', t: 'bool' },
@@ -1544,7 +1735,7 @@ const SETTINGS_SCHEMA = [
       { p: 'plan_pause.bulk_paused', l: 'Pause bulk SMS plans', t: 'bool' },
       { p: 'plan_pause.pause_include_free', l: 'Pause includes free users', t: 'bool' },
       { p: 'plan_pause.reason', l: 'Pause reason', full: true },
-      { p: 'referral.enabled', l: 'Referral enabled', t: 'bool' },
+      { p: 'referral.enabled', l: 'Referral enabled', t: 'bool', def: true },
       { p: 'referral.require_refer_code', l: 'Require refer code at signup', t: 'bool' },
       { p: 'referral.referrer_bonus', l: 'Referrer bonus', t: 'num' },
       { p: 'referral.referee_bonus', l: 'Referee bonus', t: 'num' },
@@ -1565,12 +1756,12 @@ const SETTINGS_SCHEMA = [
       { p: 'ui_labels.btn_call_submit', l: 'Call submit label' },
       { p: 'ui_labels.btn_deposit', l: 'Deposit button label' },
       { p: 'ui_labels.night_mode_title', l: 'Night mode label' },
-      { p: 'notifications_config.announcements', l: 'Announcement notifications', t: 'bool' },
-      { p: 'notifications_config.calls', l: 'Call notifications', t: 'bool' },
-      { p: 'notifications_config.chat', l: 'Chat notifications', t: 'bool' },
-      { p: 'notifications_config.deposits', l: 'Deposit notifications', t: 'bool' },
-      { p: 'notifications_config.dm', l: 'DM notifications', t: 'bool' },
-      { p: 'notifications_config.orders', l: 'Order notifications', t: 'bool' },
+      { p: 'notifications_config.announcements', l: 'Announcement notifications', t: 'bool', def: true },
+      { p: 'notifications_config.calls', l: 'Call notifications', t: 'bool', def: true },
+      { p: 'notifications_config.chat', l: 'Chat notifications', t: 'bool', def: true },
+      { p: 'notifications_config.deposits', l: 'Deposit notifications', t: 'bool', def: true },
+      { p: 'notifications_config.dm', l: 'DM notifications', t: 'bool', def: true },
+      { p: 'notifications_config.orders', l: 'Order notifications', t: 'bool', def: true },
       { p: 'user_popup.enabled', l: 'User popup enabled', t: 'bool' },
       { p: 'user_popup.title', l: 'Popup title' },
       { p: 'user_popup.badge', l: 'Popup badge' },
@@ -1582,31 +1773,60 @@ const SETTINGS_SCHEMA = [
       { p: 'user_popup.dismiss_label', l: 'Popup dismiss label' },
       { p: 'user_popup.theme', l: 'Popup theme' },
       { p: 'user_popup.frequency', l: 'Popup frequency', t: 'select', opts: ['always', 'once', 'daily', 'session'] },
-      { p: 'whatsapp.enabled', l: 'WhatsApp button enabled', t: 'bool' },
+      { p: 'user_popup.telegram_channels', l: 'Popup Telegram channels', t: 'list', mode: 'array', cols: [
+        { k: 'name', l: 'Channel name' }, { k: 'url', l: 'URL' }, { k: 'note', l: 'Note' },
+      ] },
+      { p: 'whatsapp.enabled', l: 'WhatsApp button enabled', t: 'bool', def: true },
       { p: 'whatsapp.number', l: 'WhatsApp number' },
       { p: 'whatsapp.phone', l: 'WhatsApp phone' },
       { p: 'whatsapp.label', l: 'WhatsApp label' },
       { p: 'whatsapp.message', l: 'WhatsApp prefilled message', t: 'area', full: true, rows: 2 },
-      { p: 'chat.allow_user_dm', l: 'Allow user DM', t: 'bool' },
+      { p: 'chat.allow_user_dm', l: 'Allow user DM', t: 'bool', def: true },
       { p: 'chat.allow_user_files', l: 'Allow user files', t: 'bool' },
-      { p: 'chat.allow_user_photos', l: 'Allow user photos', t: 'bool' },
-      { p: 'chat.allow_user_video', l: 'Allow user video', t: 'bool' },
-      { p: 'chat.allow_user_voice', l: 'Allow user voice', t: 'bool' },
+      { p: 'chat.allow_user_photos', l: 'Allow user photos', t: 'bool', def: true },
+      { p: 'chat.allow_user_video', l: 'Allow user video', t: 'bool', def: true },
+      { p: 'chat.allow_user_voice', l: 'Allow user voice', t: 'bool', def: true },
       { p: 'chat.only_admin_can_send', l: 'Only admin can send', t: 'bool' },
     ]
   },
   { id: 'advanced', label: 'Raw JSON' },
 ];
 
+function listRowHtml(cols, r, isObj) {
+  return `<div class="list-row" data-list-row${isObj ? ` data-key="${esc(r.__key || '')}"` : ''}>` + cols.map((c) => {
+    if (c.t === 'bool') {
+      const on = r[c.k] === undefined ? !!c.def : !!r[c.k];
+      return `<label class="chk"><input type="checkbox" data-f="${c.k}" ${on ? 'checked' : ''}>${esc(c.l)}</label>`;
+    }
+    const val = r[c.k] === undefined ? (c.def ?? '') : r[c.k];
+    return `<input class="inp" data-f="${c.k}" data-ft="${c.t || 'text'}" placeholder="${esc(c.l)}" value="${esc(val)}">`;
+  }).join('') + `<button class="btn danger xs" data-list-del>Remove</button></div>`;
+}
+function listEditorInitial(f, v) {
+  const isObj = f.mode === 'object';
+  if (isObj) return Object.entries(v && typeof v === 'object' ? v : {}).map(([__key, item]) => ({ __key, ...(item && typeof item === 'object' ? item : {}) }));
+  return Array.isArray(v) ? v.map((x) => (x && typeof x === 'object' ? { ...x } : {})) : [];
+}
 function renderSettingField(f, ps) {
   const v = getByPath(ps, f.p);
   const full = f.full ? 'full' : '';
   if (f.t === 'bool') {
-    return `<label class="switch"><span>${esc(f.l)}</span><input type="checkbox" data-path="${f.p}" data-initial="${v ? 1 : 0}" ${v ? 'checked' : ''}></label>`;
+    const b = v === undefined ? (f.def !== undefined ? !!f.def : false) : !!v;
+    return `<label class="switch"><span>${esc(f.l)}</span><input type="checkbox" data-path="${f.p}" data-initial="${b ? 1 : 0}" ${b ? 'checked' : ''}></label>`;
+  }
+  if (f.t === 'list') {
+    const isObj = f.mode === 'object';
+    const rows = listEditorInitial(f, v);
+    const colsAttr = esc(JSON.stringify(f.cols));
+    return `<div class="list-editor" data-list="${f.p}" data-mode="${isObj ? 'object' : 'array'}" data-prefix="${esc(f.keyPrefix || '')}" data-cols="${colsAttr}" data-initial="${esc(JSON.stringify(rows))}">
+      <div class="list-head"><span>${esc(f.l)}</span><button class="btn ghost small" data-list-add type="button">+ Add row</button></div>
+      <div data-list-rows>${rows.length ? rows.map((r) => listRowHtml(f.cols, r, isObj)).join('') : '<div class="list-empty">No rows yet.</div>'}</div>
+    </div>`;
   }
   if (f.t === 'color') {
-    const val = /^#[0-9a-fA-F]{6}$/.test(String(v || '')) ? v : '#ff6b3d';
-    return `<label class="field">${esc(f.l)}<div class="color-wrap"><input type="color" data-path="${f.p}" data-type="color" data-initial="${esc(v ?? '')}" value="${esc(val)}"><code>${esc(v ?? '')}</code></div></label>`;
+    const raw = v == null ? '' : String(v);
+    const shown = /^#[0-9a-fA-F]{6}$/.test(raw) ? raw : '#ff6b3d';
+    return `<label class="field">${esc(f.l)}<div class="color-wrap"><input type="color" data-path="${f.p}" data-type="color" data-initial="${esc(raw || shown)}" value="${esc(shown)}"><code>${esc(raw)}</code></div></label>`;
   }
   if (f.t === 'select') {
     const cur = v == null ? '' : String(v);
@@ -1621,7 +1841,51 @@ function renderSettingField(f, ps) {
   }
   return `<label class="field ${full}">${esc(f.l)}<input class="inp" data-path="${f.p}" data-initial="${esc(v ?? '')}" value="${esc(v ?? '')}"></label>`;
 }
-
+function bindListEditors(rootEl) {
+  rootEl.addEventListener('click', (e) => {
+    const add = e.target.closest('[data-list-add]');
+    if (add) {
+      e.preventDefault();
+      const box = add.closest('[data-list]');
+      const isObj = box.dataset.mode === 'object';
+      const cols = JSON.parse(box.dataset.cols);
+      const rowsEl = box.querySelector('[data-list-rows]');
+      const empty = rowsEl.querySelector('.list-empty');
+      if (empty) empty.remove();
+      rowsEl.insertAdjacentHTML('beforeend', listRowHtml(cols, {}, isObj));
+      return;
+    }
+    const delBtn = e.target.closest('[data-list-del]');
+    if (delBtn) {
+      e.preventDefault();
+      const row = delBtn.closest('[data-list-row]');
+      const rowsEl = row.parentElement;
+      row.remove();
+      if (!rowsEl.querySelector('[data-list-row]')) rowsEl.innerHTML = '<div class="list-empty">No rows yet.</div>';
+    }
+  });
+}
+function collectListEditors(rootEl) {
+  const out = [];
+  for (const box of $$('[data-list]', rootEl)) {
+    const cols = JSON.parse(box.dataset.cols);
+    const isObj = box.dataset.mode === 'object';
+    const rows = $$('[data-list-row]', box).map((row) => {
+      const o = {};
+      if (isObj) o.__key = row.dataset.key || '';
+      for (const c of cols) {
+        const el = row.querySelector(`[data-f="${c.k}"]`);
+        if (!el) continue;
+        if (c.t === 'bool') o[c.k] = !!el.checked;
+        else if (c.t === 'num') o[c.k] = el.value === '' ? 0 : Number(el.value);
+        else o[c.k] = el.value;
+      }
+      return o;
+    });
+    if (JSON.stringify(rows) !== box.dataset.initial) out.push({ box, rows, isObj, path: box.dataset.list, prefix: box.dataset.prefix || 'row_' });
+  }
+  return out;
+}
 async function saveSettingsForm(ps, rootEl) {
   const changed = [];
   $$('[data-path]', rootEl).forEach((el) => {
@@ -1639,9 +1903,10 @@ async function saveSettingsForm(ps, rootEl) {
       changed.push([path, el.value, el]);
     }
   });
-  if (!changed.length) { toast('No changes to save', 'info'); return false; }
+  const listChanges = collectListEditors(rootEl);
+  if (!changed.length && !listChanges.length) { toast('No changes to save', 'info'); return false; }
   const payload = {};
-  for (const [path, val] of changed) {
+  const putPath = (path, val) => {
     const top = path.split('.')[0];
     if (!(top in payload)) {
       const cur = ps[top];
@@ -1649,6 +1914,28 @@ async function saveSettingsForm(ps, rootEl) {
     }
     if (path.includes('.')) setByPath(payload, path, val);
     else payload[top] = val;
+  };
+  for (const [path, val] of changed) putPath(path, val);
+  for (const lc of listChanges) {
+    if (lc.isObj) {
+      const obj = {};
+      const used = new Set();
+      for (const r of lc.rows) {
+        const { __key, ...rest } = r;
+        let key = __key || '';
+        if (!key) {
+          const num = String(rest.number || rest.phone || '').replace(/[^0-9]/g, '');
+          key = `${lc.prefix}${num || 'line'}_${Math.random().toString(36).slice(2, 6)}`;
+        }
+        while (used.has(key)) key += 'x';
+        used.add(key);
+        r.__key = key;
+        obj[key] = { createdAt: rest.createdAt || Date.now(), ...rest, id: key, key };
+      }
+      putPath(lc.path, obj);
+    } else {
+      putPath(lc.path, lc.rows.map((r) => ({ ...r })));
+    }
   }
   await patch('portal_settings', payload);
   Object.assign(ps, payload);
@@ -1659,6 +1946,14 @@ async function saveSettingsForm(ps, rootEl) {
     if (el.dataset.type === 'color') {
       const wrap = el.closest('.color-wrap');
       if (wrap) { const code = wrap.querySelector('code'); if (code) code.textContent = val; }
+    }
+  }
+  for (const lc of listChanges) {
+    if (lc.isObj) {
+      const rowsWithKeys = lc.rows.map((r) => (r.__key ? r : { ...r, __key: `${lc.prefix}${String(r.number || 'line').replace(/[^0-9]/g, '') || 'line'}_${Math.random().toString(36).slice(2, 6)}` }));
+      lc.box.dataset.initial = JSON.stringify(rowsWithKeys);
+    } else {
+      lc.box.dataset.initial = JSON.stringify(lc.rows);
     }
   }
   toast('Settings saved');
@@ -1703,7 +1998,9 @@ async function renderSettings() {
     $$('input[type=color][data-path]', view).forEach((inp) => inp.addEventListener('input', () => {
       const wrap = inp.closest('.color-wrap');
       if (wrap) { const code = wrap.querySelector('code'); if (code) code.textContent = inp.value; }
+      inp.dataset.initial = inp.value;
     }));
+    bindListEditors($('.settings-panel'));
     if (tab.id === 'advanced') {
       $('#psSaveRaw').addEventListener('click', async () => {
         let parsed;
@@ -1788,6 +2085,1071 @@ async function openReleaseModal(key, after) {
     try { await del(`app_releases/${seg(key)}`); toast('Release deleted'); closeModal(); if (after) after(); }
     catch (err) { toast('Delete failed: ' + err.message, 'bad'); }
   });
+}
+
+/* =====================================================================
+   EXTRA MANAGEMENT PAGES
+   ===================================================================== */
+async function getQuery(q) { return fetchUrl(`${DB}/${q}`); }
+function shortText(s, n = 70) { s = String(s ?? '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n) + '…' : s; }
+function userNameOf(uid) { const u = S.cache.users && S.cache.users[uid]; return u ? (u.name || u.email || uid) : uid; }
+function emptyRow(cols, text) { return `<tr><td colspan="${cols}" class="empty">${esc(text)}</td></tr>`; }
+
+/* ---------- Referral withdrawals ---------- */
+async function renderWithdrawals() {
+  const view = $('#view');
+  view.innerHTML = `
+    <div class="page-head"><h3>Referral withdrawals</h3><div class="actions"><button class="btn ghost small" id="wdReload">Reload</button></div></div>
+    <div class="note">অ্যাপ থেকে আসা referral withdraw request এখানে approve/reject করুন। Approve করার আগে টাকা ম্যানুয়ালি পাঠিয়ে নিন।</div>
+    <div class="toolbar">
+      <input id="wdSearch" class="inp" placeholder="Search user, account, request ID" value="${esc(S.wdSearch)}">
+      <select id="wdStatus" class="inp">${['ALL', 'PENDING', 'APPROVED', 'REJECTED'].map(s => `<option value="${s}" ${S.wdStatus === s ? 'selected' : ''}>${s}</option>`).join('')}</select>
+      <span id="wdCount" class="muted small"></span>
+    </div>
+    <div class="panel"><div class="table-wrap"><table class="tbl">
+      <thead><tr><th>Request ID</th><th>User</th><th>Amount</th><th>Method</th><th>Account</th><th>Status</th><th>Requested</th><th>Processed</th></tr></thead>
+      <tbody id="wdBody"><tr><td colspan="8"><span class="loading">Loading withdrawals…</span></td></tr></tbody>
+    </table></div></div>`;
+  let data = {};
+  const load = async () => {
+    try { data = (await get('referral_withdrawals')) || {}; draw(); }
+    catch (err) { $('#wdBody').innerHTML = emptyRow(8, 'Failed to load: ' + err.message); }
+  };
+  const draw = () => {
+    const q = S.wdSearch.trim().toLowerCase();
+    const rows = Object.entries(data).map(([key, d]) => ({ key, ...(d || {}) }))
+      .filter(d => {
+        if (S.wdStatus !== 'ALL' && String(d.status || '').toUpperCase() !== S.wdStatus) return false;
+        if (!q) return true;
+        return [d.key, d.requestId, d.userName, d.userEmail, d.userId, d.accountNumber, d.method].some(v => String(v || '').toLowerCase().includes(q));
+      })
+      .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    $('#wdCount').textContent = `${rows.length} requests`;
+    if (!rows.length) { $('#wdBody').innerHTML = emptyRow(8, 'No withdrawal requests match.'); return; }
+    $('#wdBody').innerHTML = rows.map(d => `
+      <tr data-key="${esc(d.key)}">
+        <td><code>${esc(d.requestId || d.key)}</code></td>
+        <td><strong>${esc(d.userName || '—')}</strong><div class="muted small">${esc(d.userEmail || '')}</div></td>
+        <td><strong>${Number(d.amount || 0).toLocaleString()}</strong></td>
+        <td>${esc(d.method || '—')}</td>
+        <td><code>${esc(d.accountNumber || '—')}</code></td>
+        <td>${statusBadge(d.status)}</td>
+        <td>${esc(fmtDate(d.createdAt))}</td>
+        <td>${esc(fmtDate(d.processedAt))}</td>
+      </tr>`).join('');
+  };
+  $('#wdReload').addEventListener('click', async () => { await load(); toast('Reloaded'); });
+  $('#wdSearch').addEventListener('input', (e) => { S.wdSearch = e.target.value; draw(); });
+  $('#wdStatus').addEventListener('change', (e) => { S.wdStatus = e.target.value; draw(); });
+  $('#wdBody').addEventListener('click', (e) => {
+    const tr = e.target.closest('tr[data-key]');
+    if (tr) openWithdrawalModal(tr.dataset.key, data[tr.dataset.key], load);
+  });
+  await load();
+}
+function openWithdrawalModal(key, d, after) {
+  if (!d) return;
+  const body = `
+    <div class="meta-grid">
+      <div><span>Request ID</span><code>${esc(d.requestId || key)}</code></div>
+      <div><span>Requested</span>${esc(fmtDate(d.createdAt))}</div>
+      <div><span>User ID</span><code>${esc(d.userId || '—')}</code></div>
+      <div><span>User email</span><code>${esc(d.userEmail || '—')}</code></div>
+      <div><span>Processed by</span>${esc(d.processedBy || '—')}</div>
+      <div><span>Processed at</span>${esc(fmtDate(d.processedAt))}</div>
+    </div>
+    <div class="form-grid">
+      <label class="field">Status<select id="wf_status" class="inp">${['PENDING', 'APPROVED', 'REJECTED'].map(s => `<option value="${s}" ${String(d.status || '').toUpperCase() === s ? 'selected' : ''}>${s}</option>`).join('')}</select></label>
+      <label class="field">Amount<input id="wf_amount" class="inp" type="number" step="any" value="${esc(d.amount ?? 0)}"></label>
+      <label class="field">Method<input id="wf_method" class="inp" value="${esc(d.method || '')}"></label>
+      <label class="field">Account number<input id="wf_accountNumber" class="inp" value="${esc(d.accountNumber || '')}"></label>
+      <label class="field">User name<input id="wf_userName" class="inp" value="${esc(d.userName || '')}"></label>
+      <label class="field">User ID<input id="wf_userId" class="inp" value="${esc(d.userId || '')}"></label>
+    </div>`;
+  const footer = `<button id="wfDelete" class="btn danger">Delete</button><button id="wfReject" class="btn">Reject</button><span class="spacer"></span><button id="wfSave" class="btn ghost">Save</button><button id="wfApprove" class="btn ok">Approve</button>`;
+  openModal({ title: 'Withdrawal · ' + (d.userName || key), body, footer, wide: true });
+  const fields = () => ({
+    status: $('#wf_status').value,
+    amount: Number($('#wf_amount').value || 0),
+    method: $('#wf_method').value.trim(),
+    accountNumber: $('#wf_accountNumber').value.trim(),
+    userName: $('#wf_userName').value.trim(),
+    userId: $('#wf_userId').value.trim(),
+  });
+  const finish = async (msg) => { toast(msg); closeModal(); if (after) await after(); };
+  $('#wfSave').addEventListener('click', async () => {
+    try { await patch(`referral_withdrawals/${seg(key)}`, fields()); await finish('Withdrawal updated'); }
+    catch (err) { toast('Save failed: ' + err.message, 'bad'); }
+  });
+  $('#wfApprove').addEventListener('click', async () => {
+    if (!confirm(`Approve withdrawal of ${d.amount} for ${d.userName || key}?\n\nMake sure the money has already been sent.`)) return;
+    try {
+      await patch(`referral_withdrawals/${seg(key)}`, { ...fields(), status: 'APPROVED', processedAt: Date.now(), processedBy: 'ADMIN' });
+      await finish('Withdrawal approved');
+    } catch (err) { toast('Approve failed: ' + err.message, 'bad'); }
+  });
+  $('#wfReject').addEventListener('click', async () => {
+    if (!confirm(`Reject withdrawal ${key}?`)) return;
+    try {
+      await patch(`referral_withdrawals/${seg(key)}`, { ...fields(), status: 'REJECTED', processedAt: Date.now(), processedBy: 'ADMIN' });
+      await finish('Withdrawal rejected');
+    } catch (err) { toast('Reject failed: ' + err.message, 'bad'); }
+  });
+  $('#wfDelete').addEventListener('click', async () => {
+    if (!confirm(`Delete withdrawal ${key}?`)) return;
+    try { await del(`referral_withdrawals/${seg(key)}`); await finish('Withdrawal deleted'); }
+    catch (err) { toast('Delete failed: ' + err.message, 'bad'); }
+  });
+}
+
+/* ---------- SMS service requests ---------- */
+async function renderServiceRequests() {
+  const view = $('#view');
+  view.innerHTML = `
+    <div class="page-head"><h3>SMS service requests</h3><div class="actions"><button class="btn ghost small" id="srReload">Reload</button></div></div>
+    <div class="toolbar">
+      <input id="srSearch" class="inp" placeholder="Search user, phone, request ID, reply" value="${esc(S.srSearch)}">
+      <select id="srStatus" class="inp">${['ALL', 'PENDING', 'IN_PROGRESS', 'COMPLETED', 'FAILED', 'PARTIAL'].map(s => `<option value="${s}" ${S.srStatus === s ? 'selected' : ''}>${s}</option>`).join('')}</select>
+      <span id="srCount" class="muted small"></span>
+    </div>
+    <div class="panel"><div class="table-wrap"><table class="tbl">
+      <thead><tr><th>Request ID</th><th>User</th><th>Phone</th><th>Package</th><th>Status</th><th>Bot reply</th><th>Created</th></tr></thead>
+      <tbody id="srBody"><tr><td colspan="7"><span class="loading">Loading requests…</span></td></tr></tbody>
+    </table></div></div>`;
+  let data = {};
+  const load = async () => {
+    try {
+      [data] = await Promise.all([get('service_requests').catch(() => ({})), loadUsers().catch(() => ({}))]);
+      data = data || {};
+      draw();
+    } catch (err) { $('#srBody').innerHTML = emptyRow(7, 'Failed to load: ' + err.message); }
+  };
+  const draw = () => {
+    const q = S.srSearch.trim().toLowerCase();
+    const rows = Object.entries(data).map(([key, d]) => ({ key, ...(d || {}) }))
+      .filter(d => {
+        if (S.srStatus !== 'ALL' && String(d.status || '').toUpperCase() !== S.srStatus) return false;
+        if (!q) return true;
+        return [d.key, d.requestId, d.userId, userNameOf(d.userId), d.phone, d.package, d.bot_reply, d.status].some(v => String(v || '').toLowerCase().includes(q));
+      })
+      .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    $('#srCount').textContent = `${rows.length} of ${Object.keys(data).length}`;
+    if (!rows.length) { $('#srBody').innerHTML = emptyRow(7, 'No service requests match.'); return; }
+    $('#srBody').innerHTML = rows.slice(0, 300).map(d => `
+      <tr data-key="${esc(d.key)}">
+        <td><code>${esc(d.requestId || d.key)}</code></td>
+        <td><strong>${esc(userNameOf(d.userId))}</strong></td>
+        <td><code>${esc(d.phone || '—')}</code></td>
+        <td class="ell">${esc(d.package || '—')}</td>
+        <td>${statusBadge(d.status)}</td>
+        <td class="ell">${esc(shortText(d.bot_reply, 44))}</td>
+        <td>${esc(fmtDate(d.createdAt))}</td>
+      </tr>`).join('');
+  };
+  $('#srReload').addEventListener('click', async () => { await load(); toast('Reloaded'); });
+  $('#srSearch').addEventListener('input', (e) => { S.srSearch = e.target.value; draw(); });
+  $('#srStatus').addEventListener('change', (e) => { S.srStatus = e.target.value; draw(); });
+  $('#srBody').addEventListener('click', (e) => {
+    const tr = e.target.closest('tr[data-key]');
+    if (tr) openServiceRequestModal(tr.dataset.key, data[tr.dataset.key], load);
+  });
+  await load();
+}
+function openServiceRequestModal(key, d, after) {
+  if (!d) return;
+  const body = `
+    <div class="meta-grid">
+      <div><span>Request ID</span><code>${esc(d.requestId || key)}</code></div>
+      <div><span>Created</span>${esc(fmtDate(d.createdAt))}</div>
+      <div><span>User</span>${esc(userNameOf(d.userId))}</div>
+      <div><span>User ID</span><code>${esc(d.userId || '—')}</code></div>
+      <div><span>Updated</span>${esc(fmtDate(d.updatedAt))}</div>
+      <div><span>Time</span>${esc(d.timeStr || '—')}</div>
+    </div>
+    <div class="form-grid">
+      <label class="field">Status<select id="srf_status" class="inp">${['PENDING', 'IN_PROGRESS', 'COMPLETED', 'FAILED', 'PARTIAL', 'CANCELLED'].map(s => `<option value="${s}" ${String(d.status || '').toUpperCase() === s ? 'selected' : ''}>${s}</option>`).join('')}</select></label>
+      <label class="field">Phone<input id="srf_phone" class="inp" value="${esc(d.phone || '')}"></label>
+      <label class="field full">Package<input id="srf_package" class="inp" value="${esc(d.package || '')}"></label>
+      <label class="field full">Bot reply<textarea id="srf_bot_reply" class="inp" rows="5">${esc(d.bot_reply || '')}</textarea></label>
+    </div>`;
+  const footer = `<button id="srfDelete" class="btn danger">Delete</button><span class="spacer"></span><button class="btn ghost" data-close>Cancel</button><button id="srfSave" class="btn primary">Save</button>`;
+  openModal({ title: 'Service request · ' + (d.requestId || key), body, footer, wide: true });
+  $('#srfSave').addEventListener('click', async () => {
+    const data = {
+      status: $('#srf_status').value,
+      phone: $('#srf_phone').value.trim(),
+      package: $('#srf_package').value.trim(),
+      bot_reply: $('#srf_bot_reply').value,
+      updatedAt: Date.now(),
+    };
+    try { await patch(`service_requests/${seg(key)}`, data); toast('Request updated'); closeModal(); if (after) await after(); }
+    catch (err) { toast('Save failed: ' + err.message, 'bad'); }
+  });
+  $('#srfDelete').addEventListener('click', async () => {
+    if (!confirm(`Delete service request ${key}?`)) return;
+    try { await del(`service_requests/${seg(key)}`); toast('Request deleted'); closeModal(); if (after) await after(); }
+    catch (err) { toast('Delete failed: ' + err.message, 'bad'); }
+  });
+}
+
+/* ---------- Call & bulk SMS requests ---------- */
+async function renderCallRequests() {
+  const view = $('#view');
+  view.innerHTML = `
+    <div class="page-head"><h3>Call &amp; bulk SMS requests</h3><div class="actions"><button class="btn ghost small" id="crReload">Reload</button></div></div>
+    <div class="tabs" id="crTabs"></div>
+    <div class="toolbar">
+      <input id="crSearch" class="inp" placeholder="Search request ID, user, phone, package" value="${esc(S.crSearch)}">
+      <select id="crStatus" class="inp">${['ALL', 'PENDING', 'IN_PROGRESS', 'COMPLETED', 'PARTIAL', 'FAILED'].map(s => `<option value="${s}" ${S.crStatus === s ? 'selected' : ''}>${s}</option>`).join('')}</select>
+      <span id="crCount" class="muted small"></span>
+    </div>
+    <div class="panel"><div class="table-wrap"><table class="tbl">
+      <thead><tr><th>Request ID</th><th>Type</th><th>User</th><th>Target / Recipients</th><th>Package</th><th>Status</th><th>Progress</th><th>Created</th></tr></thead>
+      <tbody id="crBody"><tr><td colspan="8"><span class="loading">Loading requests…</span></td></tr></tbody>
+    </table></div></div>
+    <div class="note" style="margin-top:12px">Latest 60 call jobs + latest 60 bulk SMS jobs are shown here. পুরো লিস্ট দেখতে Database ব্রাউজার ব্যবহার করুন।</div>`;
+  const counts = { ALL: 0, CALL: 0, BULK_SMS: 0 };
+  let rows = [];
+  const drawTabs = () => {
+    const defs = [['ALL', 'All'], ['CALL', 'Call'], ['BULK_SMS', 'Bulk SMS']];
+    $('#crTabs').innerHTML = defs.map(([id, label]) => `<button class="tab ${S.crTab === id ? 'active' : ''}" data-tab="${id}">${label}<span class="n">${counts[id]}</span></button>`).join('');
+    $$('#crTabs .tab').forEach(b => b.addEventListener('click', async () => { S.crTab = b.dataset.tab; await load(); }));
+  };
+  const draw = () => {
+    const q = S.crSearch.trim().toLowerCase();
+    const list = rows.filter(d => {
+      const st = String(d.status || '').toUpperCase();
+      if (S.crStatus !== 'ALL' && st !== S.crStatus) return false;
+      if (!q) return true;
+      return [d.key, d.requestId, d.userId, d.userName, d.targetPhone, d.phone, d.package, d.message, d.senderNumber].some(v => String(v || '').toLowerCase().includes(q));
+    });
+    $('#crCount').textContent = `${list.length} shown`;
+    if (!list.length) { $('#crBody').innerHTML = emptyRow(8, 'No requests match.'); return; }
+    $('#crBody').innerHTML = list.slice(0, 150).map(d => {
+      const isBulk = d.key.startsWith('BULK_');
+      const target = isBulk ? shortText(d.message || d.targetPhone || '—', 42) : (d.targetPhone || '—');
+      const progress = isBulk
+        ? `${d.sentSms ?? 0}/${d.totalSms ?? d.recipientsCount ?? '—'} SMS`
+        : `${d.completedCalls ?? 0}/${d.requestedCount ?? d.totalTargetCalls ?? '—'} calls`;
+      return `<tr data-key="${esc(d.key)}">
+        <td><code>${esc(d.requestId || d.key)}</code></td>
+        <td>${isBulk ? '<span class="badge info">BULK SMS</span>' : '<span class="badge warn">CALL</span>'}</td>
+        <td><strong>${esc(d.userName || userNameOf(d.userId) || '—')}</strong></td>
+        <td class="ell">${esc(target)}${isBulk && d.recipientsCount ? `<div class="muted small">${esc(String(d.recipientsCount))} recipients</div>` : ''}</td>
+        <td class="ell">${esc(d.package || '—')}</td>
+        <td>${statusBadge(d.status)}</td>
+        <td>${esc(progress)}</td>
+        <td>${esc(fmtDate(d.createdAt))}</td>
+      </tr>`;
+    }).join('');
+  };
+  const load = async () => {
+    $('#crBody').innerHTML = `<tr><td colspan="8"><span class="loading">Loading requests…</span></td></tr>`;
+    try {
+      const sh = (await getShallow('call_requests')) || {};
+      const keys = Object.keys(sh);
+      counts.CALL = keys.filter(k => k.startsWith('CALL_')).length;
+      counts.BULK_SMS = keys.filter(k => k.startsWith('BULK_')).length;
+      counts.ALL = keys.length;
+      const parts = [];
+      if (S.crTab === 'CALL' || S.crTab === 'ALL') {
+        const d = await getQuery('call_requests.json?orderBy=%22%24key%22&limitToLast=60') || {};
+        parts.push(...Object.entries(d).filter(([k]) => k.startsWith('CALL_')).map(([key, v]) => ({ key, ...(v || {}) })));
+      }
+      if (S.crTab === 'BULK_SMS' || S.crTab === 'ALL') {
+        const d = await getQuery('call_requests.json?orderBy=%22%24key%22&startAt=%22BULK_%22&endAt=%22BULK_%EF%BF%BF%22&limitToLast=60') || {};
+        parts.push(...Object.entries(d).filter(([k]) => k.startsWith('BULK_')).map(([key, v]) => ({ key, ...(v || {}) })));
+      }
+      rows = parts.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      drawTabs();
+      draw();
+    } catch (err) { $('#crBody').innerHTML = emptyRow(8, 'Failed to load: ' + err.message); }
+  };
+  $('#crReload').addEventListener('click', async () => { await load(); toast('Reloaded'); });
+  $('#crSearch').addEventListener('input', (e) => { S.crSearch = e.target.value; draw(); });
+  $('#crStatus').addEventListener('change', (e) => { S.crStatus = e.target.value; draw(); });
+  $('#crBody').addEventListener('click', (e) => {
+    const tr = e.target.closest('tr[data-key]');
+    if (tr) openCallRequestModal(tr.dataset.key, load);
+  });
+  await load();
+}
+async function openCallRequestModal(key, after) {
+  let d;
+  try { d = await get(`call_requests/${seg(key)}`); } catch (err) { toast('Load failed: ' + err.message, 'bad'); return; }
+  if (!d) { toast('Request not found', 'bad'); return; }
+  const isBulk = key.startsWith('BULK_');
+  const dispatches = d.dispatches && typeof d.dispatches === 'object' ? Object.entries(d.dispatches) : [];
+  const body = `
+    <div class="meta-grid">
+      <div><span>Request ID</span><code>${esc(d.requestId || key)}</code></div>
+      <div><span>Type</span>${isBulk ? 'Bulk SMS' : 'Call'}</div>
+      <div><span>User</span>${esc(d.userName || userNameOf(d.userId) || '—')}</div>
+      <div><span>User ID</span><code>${esc(d.userId || '—')}</code></div>
+      <div><span>Package</span>${esc(d.package || '—')}</div>
+      <div><span>Created</span>${esc(fmtDate(d.createdAt))}</div>
+      <div><span>Status</span>${statusBadge(d.status)}</div>
+      <div><span>Updated</span>${esc(fmtDate(d.updatedAt))}</div>
+      <div><span>Target / sender</span>${esc(isBulk ? (d.targetPhone || '—') : (d.targetPhone || '—'))}${d.senderNumber ? ` · from ${esc(d.senderNumber)}` : ''}</div>
+      <div><span>${isBulk ? 'SMS sent' : 'Calls done'}</span>${esc(isBulk ? `${d.sentSms ?? 0} / ${d.totalSms ?? '—'}` : `${d.completedCalls ?? 0} / ${d.requestedCount ?? d.totalTargetCalls ?? '—'}`)}</div>
+    </div>
+    ${d.message ? `<div class="sec-title">Message</div><div class="msg-box" style="margin-bottom:14px">${esc(d.message)}</div>` : ''}
+    <div class="sec-title">Dispatches (${dispatches.length})</div>
+    <div class="table-wrap" style="border:1px solid var(--line);border-radius:10px"><table class="tbl">
+      <thead><tr><th>Line</th><th>Recipient</th><th>Sender</th><th>Status</th><th>Note</th></tr></thead>
+      <tbody>${dispatches.length ? dispatches.slice(0, 60).map(([k, x]) => `<tr>
+        <td><code>${esc(k)}</code></td>
+        <td><code>${esc(x.phone || x.recipient || '—')}</code></td>
+        <td><code>${esc(x.senderNumber || '—')}</code></td>
+        <td>${statusBadge(x.status)}</td>
+        <td class="ell">${esc(shortText(x.note || x.error || '', 40) || '—')}</td>
+      </tr>`).join('') : emptyRow(5, 'No dispatch lines.')}</tbody>
+    </table></div>`;
+  const footer = `<button id="crfDelete" class="btn danger">Delete</button><button id="crfRaw" class="btn">Raw JSON</button><span class="spacer"></span><button class="btn ghost" data-close>Close</button>`;
+  openModal({ title: (isBulk ? 'Bulk SMS · ' : 'Call · ') + (d.requestId || key), body, footer, wide: true });
+  $('#crfDelete').addEventListener('click', async () => {
+    if (!confirm(`Delete request ${key}?`)) return;
+    try { await del(`call_requests/${seg(key)}`); toast('Request deleted'); closeModal(); if (after) await after(); }
+    catch (err) { toast('Delete failed: ' + err.message, 'bad'); }
+  });
+  $('#crfRaw').addEventListener('click', () => {
+    openJsonModal('Request · ' + key, d, {
+      path: `call_requests/${key}`,
+      onSave: async (data) => { await put(`call_requests/${seg(key)}`, data); if (after) await after(); },
+      onDelete: async () => { await del(`call_requests/${seg(key)}`); if (after) await after(); },
+    });
+  });
+}
+
+/* ---------- Balance transfers ---------- */
+async function renderTransfers() {
+  const view = $('#view');
+  view.innerHTML = `
+    <div class="page-head"><h3>Balance transfers</h3><div class="actions"><button class="btn ghost small" id="trReload">Reload</button></div></div>
+    <div class="panel"><div class="table-wrap"><table class="tbl">
+      <thead><tr><th>Transfer ID</th><th>From</th><th>To</th><th>Amount</th><th>Fee</th><th>Total debit</th><th>Status</th><th>Date</th></tr></thead>
+      <tbody id="trBody"><tr><td colspan="8"><span class="loading">Loading transfers…</span></td></tr></tbody>
+    </table></div></div>`;
+  let data = {};
+  let users = {};
+  const load = async () => {
+    try { [data, users] = await Promise.all([get('balance_transfers').catch(() => ({})), loadUsers().catch(() => ({}))]); data = data || {}; draw(); }
+    catch (err) { $('#trBody').innerHTML = emptyRow(8, 'Failed to load: ' + err.message); }
+  };
+  const draw = () => {
+    const rows = Object.entries(data).map(([key, d]) => ({ key, ...(d || {}) })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    if (!rows.length) { $('#trBody').innerHTML = emptyRow(8, 'No balance transfers yet.'); return; }
+    $('#trBody').innerHTML = rows.map(d => `
+      <tr data-key="${esc(d.key)}">
+        <td><code>${esc(d.transferId || d.key)}</code></td>
+        <td><strong>${esc(d.fromName || userNameOf(d.fromUid))}</strong><div class="muted small">${esc(d.fromEmail || '')}</div></td>
+        <td><strong>${esc(d.toName || userNameOf(d.toUid))}</strong><div class="muted small">${esc(d.toEmail || '')}</div></td>
+        <td>${esc(String(d.amount ?? 0))}</td>
+        <td>${esc(String(d.fee ?? 0))}</td>
+        <td>${esc(String(d.totalDebit ?? d.amount ?? 0))}</td>
+        <td>${statusBadge(d.status)}</td>
+        <td>${esc(fmtDate(d.createdAt))}</td>
+      </tr>`).join('');
+  };
+  $('#trReload').addEventListener('click', async () => { await load(); toast('Reloaded'); });
+  $('#trBody').addEventListener('click', (e) => {
+    const tr = e.target.closest('tr[data-key]');
+    if (!tr) return;
+    const key = tr.dataset.key;
+    openJsonModal('Balance transfer · ' + key, data[key], {
+      path: `balance_transfers/${key}`,
+      onSave: async (d) => { await put(`balance_transfers/${seg(key)}`, d); data[key] = d; draw(); },
+      onDelete: async () => { await del(`balance_transfers/${seg(key)}`); delete data[key]; draw(); },
+    });
+  });
+  await load();
+}
+
+/* ---------- Verified payment SMS ---------- */
+async function renderPaymentSms() {
+  const view = $('#view');
+  view.innerHTML = `
+    <div class="page-head"><h3>Verified payment SMS</h3><div class="actions"><button class="btn ghost small" id="pmReload">Reload</button><button class="btn primary small" id="pmNew">+ Add payment SMS</button></div></div>
+    <div class="note">Auto-approve deposits এই SMS গুলো মেলায়। এখানে নতুন entry add করলে pending deposit অটো-approve হতে পারে।</div>
+    <div class="panel"><div class="table-wrap"><table class="tbl">
+      <thead><tr><th>Trx ID</th><th>Sender</th><th>Amount</th><th>Method</th><th>Matched</th><th>Received</th></tr></thead>
+      <tbody id="pmBody"><tr><td colspan="6"><span class="loading">Loading…</span></td></tr></tbody>
+    </table></div></div>`;
+  let data = {};
+  const draw = () => {
+    const rows = Object.entries(data).map(([key, d]) => ({ key, ...(d || {}) })).sort((a, b) => (b.receivedAt || 0) - (a.receivedAt || 0));
+    if (!rows.length) { $('#pmBody').innerHTML = emptyRow(6, 'No verified payment SMS yet.'); return; }
+    $('#pmBody').innerHTML = rows.map(d => `
+      <tr data-key="${esc(d.key)}">
+        <td><code>${esc(d.trxId || d.key)}</code></td>
+        <td><code>${esc(d.senderPhone || '—')}</code></td>
+        <td><strong>${Number(d.amount || 0).toLocaleString()}</strong></td>
+        <td>${esc(d.method || '—')}</td>
+        <td>${d.matched ? '<span class="badge ok">MATCHED</span>' : '<span class="badge warn">UNMATCHED</span>'}</td>
+        <td>${esc(fmtDate(d.receivedAt))}</td>
+      </tr>`).join('');
+  };
+  const load = async () => {
+    try { data = (await get('verified_payment_sms')) || {}; draw(); }
+    catch (err) { $('#pmBody').innerHTML = emptyRow(6, 'Failed to load: ' + err.message); }
+  };
+  $('#pmReload').addEventListener('click', async () => { await load(); toast('Reloaded'); });
+  $('#pmNew').addEventListener('click', () => openPaymentSmsModal(null, load));
+  $('#pmBody').addEventListener('click', (e) => {
+    const tr = e.target.closest('tr[data-key]');
+    if (tr) { const k = tr.dataset.key; openPaymentSmsModal(k, load, data[k]); }
+  });
+  await load();
+}
+function openPaymentSmsModal(key, after, existing) {
+  const d = existing || { trxId: '', senderPhone: '', amount: 0, method: 'bKash', matched: false, receivedAt: Date.now() };
+  const body = `
+    <div class="path">${esc(key ? `verified_payment_sms/${key}` : 'verified_payment_sms / new item')}</div>
+    <div class="form-grid">
+      <label class="field">Trx ID<input id="pmf_trxId" class="inp" value="${esc(d.trxId || key || '')}" ${key ? 'readonly' : ''}></label>
+      <label class="field">Amount<input id="pmf_amount" class="inp" type="number" step="any" value="${esc(d.amount ?? 0)}"></label>
+      <label class="field">Sender phone<input id="pmf_senderPhone" class="inp" value="${esc(d.senderPhone || '')}"></label>
+      <label class="field">Method<select id="pmf_method" class="inp">${['bKash', 'Nagad', 'Rocket'].map(m => `<option value="${m}" ${String(d.method || 'bKash') === m ? 'selected' : ''}>${m}</option>`).join('')}</select></label>
+      <label class="field">Received at<input id="pmf_receivedAt" class="inp" type="datetime-local" value="${esc(toLocalInput(d.receivedAt || Date.now()))}"></label>
+      <label class="check-row" style="align-self:end"><input type="checkbox" id="pmf_matched" ${d.matched ? 'checked' : ''}> Matched</label>
+    </div>`;
+  const footer = `${key ? '<button id="pmfDelete" class="btn danger">Delete</button><span class="spacer"></span>' : '<span class="spacer"></span>'}<button class="btn ghost" data-close>Cancel</button><button id="pmfSave" class="btn primary">Save</button>`;
+  openModal({ title: key ? 'Payment SMS · ' + key : 'New payment SMS', body, footer, wide: true });
+  $('#pmfSave').addEventListener('click', async () => {
+    const trx = ($('#pmf_trxId').value || '').trim();
+    if (!trx) { toast('Trx ID required', 'bad'); return; }
+    if (/[.#$\[\]\/]/.test(trx)) { toast('Trx ID cannot contain . # $ [ ] /', 'bad'); return; }
+    const out = {
+      trxId: trx,
+      amount: Number($('#pmf_amount').value || 0),
+      senderPhone: $('#pmf_senderPhone').value.trim(),
+      method: $('#pmf_method').value,
+      matched: $('#pmf_matched').checked,
+      receivedAt: $('#pmf_receivedAt').value ? new Date($('#pmf_receivedAt').value).getTime() : Date.now(),
+    };
+    try {
+      await put(`verified_payment_sms/${seg(trx)}`, out);
+      if (key && key !== trx) await del(`verified_payment_sms/${seg(key)}`);
+      toast('Payment SMS saved'); closeModal(); if (after) await after();
+    } catch (err) { toast('Save failed: ' + err.message, 'bad'); }
+  });
+  if (key) {
+    $('#pmfDelete').addEventListener('click', async () => {
+      if (!confirm(`Delete payment SMS ${key}?`)) return;
+      try { await del(`verified_payment_sms/${seg(key)}`); toast('Deleted'); closeModal(); if (after) await after(); }
+      catch (err) { toast('Delete failed: ' + err.message, 'bad'); }
+    });
+  }
+}
+
+/* ---------- Community posts ---------- */
+async function renderCommunityPosts() {
+  const view = $('#view');
+  view.innerHTML = `
+    <div class="page-head"><h3>Community posts</h3><div class="actions"><button class="btn ghost small" id="poReload">Reload</button><button class="btn primary small" id="poNew">+ New text post</button></div></div>
+    <div class="tabs" id="poTabs"></div>
+    <div class="toolbar"><input id="poSearch" class="inp" placeholder="Search key, user or text" value="${esc(S.postSearch)}"><span id="poCount" class="muted small"></span></div>
+    <div id="poWrap"><div class="panel"><div class="table-wrap"><table class="tbl">
+      <thead id="poHead"></thead><tbody id="poBody"><tr><td colspan="5"><span class="loading">Loading posts…</span></td></tr></tbody>
+    </table></div></div></div>`;
+  let keys = [];
+  let latest = [];
+  let liveKeys = [];
+  const drawTabs = () => {
+    const defs = [['latest', 'Latest 60'], ['live', 'Live feed'], ['all', 'All keys']];
+    $('#poTabs').innerHTML = defs.map(([id, label]) => `<button class="tab ${S.postTab === id ? 'active' : ''}" data-tab="${id}">${label}</button>`).join('');
+    $$('#poTabs .tab').forEach(b => b.addEventListener('click', () => { S.postTab = b.dataset.tab; draw(); }));
+  };
+  const draw = () => {
+    const q = S.postSearch.trim().toLowerCase();
+    if (S.postTab === 'latest') {
+      const rows = latest.filter(p => !q || [p.key, p.text, p.message, p.userName, p.senderName, p.type, p.maskedPhone].some(v => String(v || '').toLowerCase().includes(q)));
+      $('#poHead').innerHTML = '<tr><th>Key</th><th>Type</th><th>User</th><th>Text</th><th>Time</th></tr>';
+      $('#poCount').textContent = `${rows.length} posts`;
+      if (!rows.length) { $('#poBody').innerHTML = emptyRow(5, 'No posts match.'); return; }
+      $('#poBody').innerHTML = rows.map(p => `<tr data-key="${esc(p.key)}">
+        <td><code>${esc(shortText(p.key, 22))}</code></td>
+        <td>${p.reqType ? `<span class="badge warn">LIVE ${esc(p.reqType)}</span>` : `<span class="badge">${esc(p.type || 'text')}</span>`}</td>
+        <td>${esc(p.userName || p.senderName || '—')}</td>
+        <td class="post-text">${esc(shortText(p.text || p.message || p.maskedPhone || '', 90))}</td>
+        <td>${esc(fmtDate(p.timestamp || p.createdAt))}</td>
+      </tr>`).join('');
+    } else {
+      $('#poHead').innerHTML = '<tr><th>Key</th><th>Type</th></tr>';
+      const src = S.postTab === 'live' ? liveKeys : keys;
+      const shown = q ? src.filter(k => k.toLowerCase().includes(q)) : src;
+      $('#poCount').textContent = `${shown.length} keys`;
+      if (!shown.length) { $('#poBody').innerHTML = emptyRow(2, 'No post keys match.'); return; }
+      const list = S.postTab === 'live' ? shown.slice().reverse() : shown.slice().reverse();
+      $('#poBody').innerHTML = list.slice(0, 250).map(k => `<tr data-key="${esc(k)}"><td><code>${esc(k)}</code></td><td>${k.startsWith('LIVE_') ? '<span class="badge warn">LIVE</span>' : '<span class="badge">POST</span>'}</td></tr>`).join('')
+        + (shown.length > 250 ? `<tr><td colspan="2" class="empty">Showing first 250 of ${shown.length}. Use search to narrow down.</td></tr>` : '');
+    }
+  };
+  const load = async () => {
+    try {
+      const [sh, latestData] = await Promise.all([
+        getShallow('community_posts').catch(() => ({})),
+        getQuery('community_posts.json?orderBy=%22%24key%22&limitToLast=60').catch(() => ({})),
+      ]);
+      keys = Object.keys(sh || {}).sort();
+      liveKeys = keys.filter(k => k.startsWith('LIVE_'));
+      latest = Object.entries(latestData || {}).map(([key, v]) => ({ key, ...(v || {}) })).sort((a, b) => (Number(b.timestamp || b.createdAt) || 0) - (Number(a.timestamp || a.createdAt) || 0));
+      drawTabs();
+      draw();
+    } catch (err) { $('#poBody').innerHTML = emptyRow(5, 'Failed to load: ' + err.message); }
+  };
+  $('#poReload').addEventListener('click', async () => { await load(); toast('Posts reloaded'); });
+  $('#poSearch').addEventListener('input', (e) => { S.postSearch = e.target.value; draw(); });
+  $('#poNew').addEventListener('click', () => openPostModal(null, load));
+  $('#poBody').addEventListener('click', (e) => {
+    const tr = e.target.closest('tr[data-key]');
+    if (tr) openPostModal(tr.dataset.key, load);
+  });
+  await load();
+}
+async function openPostModal(key, after) {
+  let p = null;
+  if (key) {
+    try { p = await get(`community_posts/${seg(key)}`); } catch (err) { toast('Load failed: ' + err.message, 'bad'); return; }
+    if (!p) { toast('Post not found', 'bad'); return; }
+    if (typeof p !== 'object') { toast('Post is not an object: ' + String(p), 'bad'); return; }
+  }
+  const isNew = !key;
+  const text = p ? (p.text ?? p.message ?? '') : '';
+  const media = p && p.mediaData ? String(p.mediaData) : '';
+  const metaRows = p ? Object.entries(p).filter(([k]) => !['text', 'message', 'mediaData'].includes(k) && typeof p[k] !== 'object').slice(0, 12) : [];
+  const body = `
+    <div class="path">${esc(isNew ? 'community_posts / new post' : `community_posts/${key}`)}</div>
+    ${p ? `<div class="meta-grid">${metaRows.map(([k, v]) => `<div><span>${esc(k)}</span>${esc(String(v ?? '—'))}</div>`).join('')}</div>` : ''}
+    ${media ? `<div class="note">Media attached: ${(media.length / 1024).toFixed(0)} KB</div>${/^data:image\//.test(media) && media.length < 250000 ? `<img class="preview-img" src="${esc(media)}" alt="post media">` : ''}` : ''}
+    <div class="form-grid">
+      ${isNew ? '<label class="field">User name<input id="pof_userName" class="inp" value="Admin"></label>' : ''}
+      <label class="field full">Text / message<textarea id="pof_text" class="inp" rows="4">${esc(text)}</textarea></label>
+    </div>`;
+  const footer = `${key ? '<button id="pofDelete" class="btn danger">Delete</button>' : ''}<span class="spacer"></span><button class="btn ghost" data-close>Cancel</button><button id="pofSave" class="btn primary">${isNew ? 'Publish' : 'Save'}</button>`;
+  openModal({ title: isNew ? 'New text post' : 'Community post', body, footer, wide: true });
+  $('#pofSave').addEventListener('click', async () => {
+    const val = $('#pof_text').value;
+    try {
+      if (isNew) {
+        const now = Date.now();
+        const id = '-P' + now.toString(36) + Math.random().toString(36).slice(2, 8);
+        const out = {
+          id, text: val, message: val, type: 'text', timestamp: now,
+          userName: $('#pof_userName').value.trim() || 'Admin',
+        };
+        await put(`community_posts/${seg(id)}`, out);
+      } else {
+        await patch(`community_posts/${seg(key)}`, { text: val, ...(p && p.message !== undefined ? { message: val } : {}) });
+      }
+      toast(isNew ? 'Post published' : 'Post saved'); closeModal(); if (after) await after();
+    } catch (err) { toast('Save failed: ' + err.message, 'bad'); }
+  });
+  if (key) {
+    $('#pofDelete').addEventListener('click', async () => {
+      if (!confirm(`Delete post ${key}?`)) return;
+      try { await del(`community_posts/${seg(key)}`); toast('Post deleted'); closeModal(); if (after) await after(); }
+      catch (err) { toast('Delete failed: ' + err.message, 'bad'); }
+    });
+  }
+}
+
+/* ---------- Chat moderation ---------- */
+async function renderChatModeration() {
+  const view = $('#view');
+  view.innerHTML = `
+    <div class="page-head"><h3>Chat moderation</h3><div class="actions"><button class="btn ghost small" id="chReload">Reload</button></div></div>
+    <div class="tabs" id="chTabs"></div>
+    <div id="chPane"><div class="panel"><span class="loading">Loading…</span></div></div>`;
+  let msgs = [];
+  let muted = {};
+  let blocked = {};
+  let latest = [];
+  const drawTabs = () => {
+    const defs = [['messages', 'Community chat'], ['muted', 'Muted users'], ['blocked', 'Blocked DMs']];
+    $('#chTabs').innerHTML = defs.map(([id, label]) => `<button class="tab ${S.chatTab === id ? 'active' : ''}" data-tab="${id}">${label}</button>`).join('');
+    $$('#chTabs .tab').forEach(b => b.addEventListener('click', async () => { S.chatTab = b.dataset.tab; await load(); }));
+  };
+  const load = async () => {
+    const pane = $('#chPane');
+    pane.innerHTML = `<div class="panel panel-pad"><span class="loading">Loading…</span></div>`;
+    try {
+      if (S.chatTab === 'messages') {
+        const [sh, latestData] = await Promise.all([
+          getShallow('chat_messages').catch(() => ({})),
+          getQuery('chat_messages.json?orderBy=%22%24key%22&limitToLast=40').catch(() => ({})),
+          loadUsers().catch(() => ({})),
+        ]);
+        msgs = Object.keys(sh || {}).sort();
+        latest = Object.entries(latestData || {}).map(([key, v]) => ({ key, ...(v || {}) })).sort((a, b) => (Number(b.timestamp) || 0) - (Number(a.timestamp) || 0));
+      } else if (S.chatTab === 'muted') {
+        muted = (await get('chat_muted')) || {};
+        await loadUsers().catch(() => ({}));
+      } else {
+        blocked = (await get('dm_blocked')) || {};
+        await loadUsers().catch(() => ({}));
+      }
+      draw();
+    } catch (err) { pane.innerHTML = `<div class="panel panel-pad"><div class="note">Failed to load: ${esc(err.message)}</div></div>`; }
+  };
+  const draw = () => {
+    const pane = $('#chPane');
+    const q = S.chatSearch.trim().toLowerCase();
+    if (S.chatTab === 'messages') {
+      const rows = latest.filter(m => !q || [m.key, m.senderName, m.senderUid, m.text, m.type].some(v => String(v || '').toLowerCase().includes(q)));
+      pane.innerHTML = `
+        <div class="panel panel-pad" style="margin-bottom:14px">
+          <div class="sec-title" style="margin-top:0">Send message as admin</div>
+          <div class="toolbar" style="margin-bottom:0">
+            <input id="chSendText" class="inp" placeholder="Message to community chat…" style="max-width:none;flex:1">
+            <button id="chSend" class="btn primary">Send</button>
+          </div>
+        </div>
+        <div class="toolbar"><input id="chMsgSearch" class="inp" placeholder="Filter loaded messages" value="${esc(S.chatSearch)}"><span id="chMsgCount" class="muted small">${rows.length} of latest 40 · ${msgs.length} total</span></div>
+        <div class="panel"><div class="table-wrap"><table class="tbl">
+          <thead><tr><th>Time</th><th>Sender</th><th>Type</th><th>Message</th><th>Key</th></tr></thead>
+          <tbody>${rows.length ? rows.map(m => `<tr data-key="${esc(m.key)}">
+            <td>${esc(fmtDate(m.timestamp))}</td>
+            <td><strong>${esc(m.senderName || '—')}</strong>${m.isAdmin ? ' <span class="badge info">ADMIN</span>' : ''}<div class="muted small"><code>${esc(shortText(m.senderUid || '', 14))}</code></div></td>
+            <td>${esc(m.type || 'text')}${m.mediaData ? ` <span class="muted small">${(String(m.mediaData).length / 1024).toFixed(0)}KB</span>` : ''}</td>
+            <td class="post-text">${esc(shortText(m.text || m.fileName || (m.mediaData ? '[media]' : ''), 90))}</td>
+            <td><code>${esc(shortText(m.key, 20))}</code></td>
+          </tr>`).join('') : emptyRow(5, 'No messages match.')}</tbody>
+        </table></div></div>`;
+      $('#chSend').addEventListener('click', async () => {
+        const text = $('#chSendText').value.trim();
+        if (!text) { toast('Type a message first', 'bad'); return; }
+        const msgId = 'MSG_' + Date.now().toString(36).toUpperCase() + '_' + Math.random().toString(36).slice(2, 6).toUpperCase();
+        const obj = { id: msgId, senderUid: S.uid, senderName: 'Admin', isAdmin: true, type: 'text', text, mediaData: '', timestamp: Date.now(), fileName: '', fileSize: '0', mimeType: '' };
+        try { await put(`chat_messages/${seg(msgId)}`, obj); toast('Admin message sent'); await load(); }
+        catch (err) { toast('Send failed: ' + err.message, 'bad'); }
+      });
+      $('#chMsgSearch').addEventListener('input', (e) => { S.chatSearch = e.target.value; draw(); });
+      const tbody = pane.querySelector('tbody');
+      if (tbody) tbody.addEventListener('click', (e) => { const tr = e.target.closest('tr[data-key]'); if (tr) openChatMsgModal(tr.dataset.key, load); });
+    } else {
+      const isMuted = S.chatTab === 'muted';
+      const data = isMuted ? muted : blocked;
+      const ids = Object.keys(data || {}).sort();
+      const shown = q ? ids.filter(id => id.toLowerCase().includes(q) || String(userNameOf(id)).toLowerCase().includes(q)) : ids;
+      pane.innerHTML = `
+        <div class="panel panel-pad" style="margin-bottom:14px">
+          <div class="sec-title" style="margin-top:0">${isMuted ? 'Mute a user in community chat' : 'Block DMs from a user'}</div>
+          <div class="toolbar" style="margin-bottom:0">
+            <input id="chAddUid" class="inp" placeholder="User UID" style="max-width:none;flex:1">
+            <button id="chAddBtn" class="btn primary">${isMuted ? 'Mute user' : 'Block DMs'}</button>
+          </div>
+        </div>
+        <div class="toolbar"><input id="chUserSearch" class="inp" placeholder="Search UID or name" value="${esc(S.chatSearch)}"><span class="muted small">${shown.length} users</span></div>
+        <div class="panel"><div class="table-wrap"><table class="tbl">
+          <thead><tr><th>UID</th><th>User</th><th>Email</th><th></th></tr></thead>
+          <tbody>${shown.length ? shown.map(id => {
+            const u = (S.cache.users || {})[id] || {};
+            return `<tr><td><code>${esc(id)}</code></td><td><strong>${esc(u.name || '—')}</strong></td><td>${esc(u.email || '—')}</td><td><button class="btn ok small" data-unset="${esc(id)}">${isMuted ? 'Unmute' : 'Unblock'}</button></td></tr>`;
+          }).join('') : emptyRow(4, isMuted ? 'No muted users.' : 'No blocked DM users.')}</tbody>
+        </table></div></div>`;
+      $('#chUserSearch').addEventListener('input', (e) => { S.chatSearch = e.target.value; draw(); });
+      const path = isMuted ? 'chat_muted' : 'dm_blocked';
+      $('#chAddBtn').addEventListener('click', async () => {
+        const uid = $('#chAddUid').value.trim();
+        if (!uid) { toast('UID required', 'bad'); return; }
+        try { await put(`${path}/${seg(uid)}`, true); toast(isMuted ? 'User muted' : 'DMs blocked'); await load(); }
+        catch (err) { toast('Failed: ' + err.message, 'bad'); }
+      });
+      pane.querySelector('tbody').addEventListener('click', async (e) => {
+        const b = e.target.closest('[data-unset]');
+        if (!b) return;
+        const uid = b.dataset.unset;
+        try { await del(`${path}/${seg(uid)}`); toast(isMuted ? 'User unmuted' : 'DMs unblocked'); await load(); }
+        catch (err) { toast('Failed: ' + err.message, 'bad'); }
+      });
+    }
+  };
+  $('#chReload').addEventListener('click', async () => { await load(); toast('Reloaded'); });
+  drawTabs();
+  await load();
+}
+async function openChatMsgModal(key, after) {
+  let m;
+  try { m = await get(`chat_messages/${seg(key)}`); } catch (err) { toast('Load failed: ' + err.message, 'bad'); return; }
+  if (!m) { toast('Message not found', 'bad'); return; }
+  const media = m.mediaData ? String(m.mediaData) : '';
+  const body = `
+    <div class="meta-grid">
+      <div><span>Sender</span>${esc(m.senderName || '—')}</div>
+      <div><span>Sender UID</span><code>${esc(m.senderUid || '—')}</code></div>
+      <div><span>Time</span>${esc(fmtDate(m.timestamp))}</div>
+      <div><span>Type</span>${esc(m.type || 'text')}${m.isAdmin ? ' · admin' : ''}</div>
+    </div>
+    ${media ? `<div class="note">Media attached: ${(media.length / 1024).toFixed(0)} KB${m.fileName ? ' · ' + esc(m.fileName) : ''}</div>
+      ${/^data:image\//.test(media) && media.length < 250000 ? `<img class="preview-img" src="${esc(media)}" alt="chat media">` : ''}
+      ${/^data:audio\//.test(media) && media.length < 600000 ? `<audio controls src="${esc(media)}" style="width:100%;margin-bottom:10px"></audio>` : ''}` : ''}
+    <div class="form-grid">
+      <label class="field full">Text<textarea id="cmf_text" class="inp" rows="3">${esc(m.text || '')}</textarea></label>
+    </div>`;
+  const footer = `<button id="cmfDelete" class="btn danger">Delete</button>
+    ${m.senderUid && !m.isAdmin ? '<button id="cmfMute" class="btn">Mute sender</button><button id="cmfBlock" class="btn">Block DM</button>' : ''}
+    <span class="spacer"></span><button class="btn ghost" data-close>Cancel</button><button id="cmfSave" class="btn primary">Save text</button>`;
+  openModal({ title: 'Chat message', body, footer, wide: true });
+  $('#cmfSave').addEventListener('click', async () => {
+    try { await patch(`chat_messages/${seg(key)}`, { text: $('#cmf_text').value }); toast('Message updated'); closeModal(); if (after) await after(); }
+    catch (err) { toast('Save failed: ' + err.message, 'bad'); }
+  });
+  $('#cmfDelete').addEventListener('click', async () => {
+    if (!confirm('Delete this chat message permanently?')) return;
+    try { await del(`chat_messages/${seg(key)}`); toast('Message deleted'); closeModal(); if (after) await after(); }
+    catch (err) { toast('Delete failed: ' + err.message, 'bad'); }
+  });
+  if (m.senderUid && !m.isAdmin) {
+    $('#cmfMute').addEventListener('click', async () => {
+      try { await put(`chat_muted/${seg(m.senderUid)}`, true); toast('Sender muted'); closeModal(); }
+      catch (err) { toast('Failed: ' + err.message, 'bad'); }
+    });
+    $('#cmfBlock').addEventListener('click', async () => {
+      try { await put(`dm_blocked/${seg(m.senderUid)}`, true); toast('Sender DMs blocked'); closeModal(); }
+      catch (err) { toast('Failed: ' + err.message, 'bad'); }
+    });
+  }
+}
+
+/* ---------- Promo & referral codes ---------- */
+async function renderPromoReferrals() {
+  const view = $('#view');
+  view.innerHTML = `
+    <div class="page-head"><h3>Promo &amp; referral codes</h3><div class="actions"><button class="btn ghost small" id="rfReload">Reload</button><button class="btn primary small" id="rfNew">+ New promo code</button></div></div>
+    <div class="tabs" id="rfTabs"></div>
+    <div class="toolbar"><input id="rfSearch" class="inp" placeholder="Search code, user, referrer" value="${esc(S.refSearch)}"><span id="rfCount" class="muted small"></span></div>
+    <div class="panel"><div class="table-wrap"><table class="tbl">
+      <thead id="rfHead"></thead><tbody id="rfBody"><tr><td colspan="7"><span class="loading">Loading…</span></td></tr></tbody>
+    </table></div></div>`;
+  let codes = {};
+  let referrals = {};
+  const drawTabs = () => {
+    const defs = [['promo', 'Promo codes'], ['codes', 'All refer codes'], ['log', 'Referral log']];
+    $('#rfTabs').innerHTML = defs.map(([id, label]) => `<button class="tab ${S.refTab === id ? 'active' : ''}" data-tab="${id}">${label}</button>`).join('');
+    $$('#rfTabs .tab').forEach(b => b.addEventListener('click', () => { S.refTab = b.dataset.tab; draw(); }));
+  };
+  const draw = () => {
+    const q = S.refSearch.trim().toLowerCase();
+    if (S.refTab === 'log') {
+      $('#rfHead').innerHTML = '<tr><th>New user</th><th>Referrer</th><th>Code</th><th>Referrer bonus</th><th>Referee bonus</th><th>Status</th><th>Date</th></tr>';
+      const rows = Object.entries(referrals).map(([key, d]) => ({ key, ...(d || {}) }))
+        .filter(d => !q || [d.key, d.newUserName, d.newUserEmail, d.referrerUid, userNameOf(d.referrerUid), d.code, d.status].some(v => String(v || '').toLowerCase().includes(q)))
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      $('#rfCount').textContent = `${rows.length} referrals`;
+      $('#rfBody').innerHTML = rows.length ? rows.slice(0, 250).map(d => `<tr data-key="${esc(d.key)}" data-kind="log">
+        <td><strong>${esc(d.newUserName || '—')}</strong><div class="muted small">${esc(d.newUserEmail || '')}</div></td>
+        <td>${esc(userNameOf(d.referrerUid))}<div class="muted small"><code>${esc(shortText(d.referrerUid || '', 14))}</code></div></td>
+        <td><code>${esc(d.code || '—')}</code></td>
+        <td>${esc(String(d.referrerBonus ?? 0))}</td>
+        <td>${esc(String(d.refereeBonus ?? 0))}</td>
+        <td>${d.status === 'PAID' ? '<span class="badge ok">PAID</span>' : statusBadge(d.status)}</td>
+        <td>${esc(fmtDate(d.createdAt))}</td>
+      </tr>`).join('') : emptyRow(7, 'No referrals match.');
+      return;
+    }
+    const all = Object.entries(codes).map(([key, d]) => ({ key, ...(d || {}) }));
+    const rows = (S.refTab === 'promo' ? all.filter(d => d.type === 'ADMIN' || d.ownerUid === 'ADMIN') : all)
+      .filter(d => !q || [d.key, d.code, d.ownerName, d.ownerUid, d.type].some(v => String(v || '').toLowerCase().includes(q)))
+      .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    $('#rfHead').innerHTML = '<tr><th>Code</th><th>Type</th><th>Owner</th><th>Bonus</th><th>Max uses</th><th>Used</th><th>Active</th></tr>';
+    $('#rfCount').textContent = `${rows.length} codes`;
+    $('#rfBody').innerHTML = rows.length ? rows.slice(0, 300).map(d => `<tr data-key="${esc(d.key)}" data-kind="code">
+      <td><code>${esc(d.code || d.key)}</code></td>
+      <td>${d.type === 'ADMIN' ? '<span class="badge info">PROMO</span>' : '<span class="badge">USER</span>'}</td>
+      <td>${esc(d.ownerName || '—')}<div class="muted small">${esc(shortText(d.ownerUid || '', 16))}</div></td>
+      <td>${esc(String(d.bonusAmount ?? '—'))}</td>
+      <td>${esc(String(d.maxUses ?? '—'))}</td>
+      <td>${esc(String(d.usedCount ?? 0))}</td>
+      <td>${d.active === false ? '<span class="badge bad">OFF</span>' : '<span class="badge ok">ON</span>'}</td>
+    </tr>`).join('') : emptyRow(7, 'No codes match.');
+  };
+  const load = async () => {
+    try {
+      [codes, referrals] = await Promise.all([get('refer_codes').catch(() => ({})), get('referrals').catch(() => ({})), loadUsers().catch(() => ({}))]);
+      codes = codes || {}; referrals = referrals || {};
+      drawTabs(); draw();
+    } catch (err) { $('#rfBody').innerHTML = emptyRow(7, 'Failed to load: ' + err.message); }
+  };
+  $('#rfReload').addEventListener('click', async () => { await load(); toast('Reloaded'); });
+  $('#rfSearch').addEventListener('input', (e) => { S.refSearch = e.target.value; draw(); });
+  $('#rfNew').addEventListener('click', () => openCodeModal(null, load));
+  $('#rfBody').addEventListener('click', (e) => {
+    const tr = e.target.closest('tr[data-key]');
+    if (!tr) return;
+    const key = tr.dataset.key;
+    if (tr.dataset.kind === 'log') {
+      openJsonModal('Referral · ' + key, referrals[key], {
+        path: `referrals/${key}`,
+        onSave: async (d) => { await put(`referrals/${seg(key)}`, d); referrals[key] = d; draw(); },
+        onDelete: async () => { await del(`referrals/${seg(key)}`); delete referrals[key]; draw(); },
+      });
+    } else openCodeModal(key, load, codes[key]);
+  });
+  await load();
+}
+function openCodeModal(key, after, existing) {
+  const d = existing || { code: '', type: 'ADMIN', ownerName: 'Admin Promo', ownerUid: 'ADMIN', bonusAmount: 10, maxUses: 1, usedCount: 0, active: true };
+  const body = `
+    <div class="path">${esc(key ? `refer_codes/${key}` : 'refer_codes / new promo code')}</div>
+    <div class="form-grid">
+      <label class="field">Code (letters & numbers)<input id="rcf_code" class="inp" value="${esc(d.code || key || '')}" ${key && d.type !== 'ADMIN' ? '' : ''}></label>
+      <label class="field">Type<select id="rcf_type" class="inp">${['ADMIN', 'USER'].map(t => `<option value="${t}" ${String(d.type || 'ADMIN') === t ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+      <label class="field">Owner name<input id="rcf_ownerName" class="inp" value="${esc(d.ownerName || '')}"></label>
+      <label class="field">Owner UID<input id="rcf_ownerUid" class="inp" value="${esc(d.ownerUid || (d.type === 'ADMIN' ? 'ADMIN' : ''))}"></label>
+      <label class="field">Bonus amount<input id="rcf_bonusAmount" class="inp" type="number" step="any" value="${esc(d.bonusAmount ?? 0)}"></label>
+      <label class="field">Max uses (0 = unlimited)<input id="rcf_maxUses" class="inp" type="number" step="1" value="${esc(d.maxUses ?? 0)}"></label>
+      <label class="field">Used count<input id="rcf_usedCount" class="inp" type="number" step="1" value="${esc(d.usedCount ?? 0)}"></label>
+      <label class="check-row" style="align-self:end"><input type="checkbox" id="rcf_active" ${d.active === false ? '' : 'checked'}> Active</label>
+    </div>
+    <div class="note" style="margin-top:12px">Promo code (ADMIN type) অ্যাপের Promo Redeem বক্সে ব্যবহার করা যায় এবং bonusAmount সরাসরি user balance-এ যোগ হয়।</div>`;
+  const footer = `${key ? '<button id="rcfDelete" class="btn danger">Delete</button>' : ''}<span class="spacer"></span><button class="btn ghost" data-close>Cancel</button><button id="rcfSave" class="btn primary">Save</button>`;
+  openModal({ title: key ? 'Code · ' + key : 'New promo code', body, footer, wide: true });
+  $('#rcfSave').addEventListener('click', async () => {
+    const newKey = ($('#rcf_code').value || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+    if (!newKey) { toast('Enter a valid code (A-Z, 0-9)', 'bad'); return; }
+    const type = $('#rcf_type').value;
+    const ownerUid = $('#rcf_ownerUid').value.trim() || (type === 'ADMIN' ? 'ADMIN' : '');
+    if (!ownerUid) { toast('Owner UID required for user code', 'bad'); return; }
+    const out = {
+      code: newKey, type, ownerName: $('#rcf_ownerName').value.trim() || (type === 'ADMIN' ? 'Admin Promo' : 'User'),
+      ownerUid, bonusAmount: Number($('#rcf_bonusAmount').value || 0), maxUses: Number($('#rcf_maxUses').value || 0),
+      usedCount: Number($('#rcf_usedCount').value || 0), active: $('#rcf_active').checked,
+      createdAt: existing && existing.createdAt ? existing.createdAt : Date.now(),
+    };
+    try {
+      await put(`refer_codes/${seg(newKey)}`, out);
+      if (key && key !== newKey) {
+        if (confirm(`Code changed from ${key} to ${newKey}. Delete the old code ${key}?`)) {
+          await del(`refer_codes/${seg(key)}`);
+        }
+      }
+      toast('Code saved'); closeModal(); if (after) await after();
+    } catch (err) { toast('Save failed: ' + err.message, 'bad'); }
+  });
+  if (key) {
+    $('#rcfDelete').addEventListener('click', async () => {
+      if (!confirm(`Delete code ${key}? Users will no longer be able to redeem or sign up with it.`)) return;
+      try { await del(`refer_codes/${seg(key)}`); toast('Code deleted'); closeModal(); if (after) await after(); }
+      catch (err) { toast('Delete failed: ' + err.message, 'bad'); }
+    });
+  }
+}
+
+/* ---------- Admins ---------- */
+async function renderAdmins() {
+  const view = $('#view');
+  view.innerHTML = `
+    <div class="page-head"><h3>Admins</h3><div class="actions"><button class="btn ghost small" id="adReload">Reload</button></div></div>
+    <div class="panel panel-pad" style="margin-bottom:14px">
+      <div class="sec-title" style="margin-top:0">Add admin UID</div>
+      <div class="toolbar" style="margin-bottom:0">
+        <input id="adNewUid" class="inp" placeholder="Firebase user UID" style="max-width:none;flex:1">
+        <button id="adAdd" class="btn primary">Add admin</button>
+      </div>
+    </div>
+    <div class="panel" style="margin-bottom:14px"><div class="table-wrap"><table class="tbl">
+      <thead><tr><th>Admin UID</th><th>Value</th><th></th></tr></thead>
+      <tbody id="adBody"><tr><td colspan="3"><span class="loading">Loading…</span></td></tr></tbody>
+    </table></div></div>
+    <div class="panel panel-pad">
+      <div class="sec-title" style="margin-top:0">Branding admin identity</div>
+      <div class="form-grid">
+        <label class="field">Admin name<input id="adBrandName" class="inp" placeholder="Admin"></label>
+        <label class="field">Primary admin UID<input id="adBrandUid" class="inp" placeholder="admin uid"></label>
+      </div>
+      <div class="settings-foot"><span class="muted small">portal_settings.branding এ সেভ হবে।</span><button class="btn primary" id="adBrandSave">Save branding</button></div>
+    </div>`;
+  let data = {};
+  let branding = {};
+  const draw = () => {
+    const ids = Object.keys(data || {});
+    if (!ids.length) { $('#adBody').innerHTML = emptyRow(3, 'No admins in /admins.'); return; }
+    $('#adBody').innerHTML = ids.map(uid => `<tr>
+      <td><code>${esc(uid)}</code>${uid === S.uid ? ' <span class="badge info">YOU</span>' : ''}</td>
+      <td>${typeof data[uid] === 'object' ? '<span class="badge ok">OBJECT</span>' : esc(String(data[uid]))}</td>
+      <td>${uid === S.uid ? '<span class="muted small">current session</span>' : `<button class="btn danger small" data-remove="${esc(uid)}">Remove</button>`}</td>
+    </tr>`).join('');
+    $$('#adBody [data-remove]').forEach(b => b.addEventListener('click', async () => {
+      const uid = b.dataset.remove;
+      if (!confirm(`Remove admin ${uid}? They will not be able to sign in to this panel.`)) return;
+      try { await del(`admins/${seg(uid)}`); delete data[uid]; toast('Admin removed'); draw(); }
+      catch (err) { toast('Remove failed: ' + err.message, 'bad'); }
+    }));
+  };
+  const load = async () => {
+    try {
+      const [adm, ps] = await Promise.all([get('admins'), get('portal_settings/branding').catch(() => ({}))]);
+      data = adm || {}; branding = ps || {};
+      $('#adBrandName').value = branding.admin_name || '';
+      $('#adBrandUid').value = branding.admin_uid || '';
+      draw();
+    } catch (err) { $('#adBody').innerHTML = emptyRow(3, 'Failed to load: ' + err.message); }
+  };
+  $('#adReload').addEventListener('click', async () => { await load(); toast('Reloaded'); });
+  $('#adAdd').addEventListener('click', async () => {
+    const uid = $('#adNewUid').value.trim();
+    if (!uid) { toast('UID required', 'bad'); return; }
+    if (/[.#$\[\]\/]/.test(uid)) { toast('Invalid UID', 'bad'); return; }
+    if (!confirm(`Add ${uid} as admin?`)) return;
+    try { await put(`admins/${seg(uid)}`, true); data[uid] = true; $('#adNewUid').value = ''; toast('Admin added'); draw(); }
+    catch (err) { toast('Add failed: ' + err.message, 'bad'); }
+  });
+  $('#adBrandSave').addEventListener('click', async () => {
+    const out = { ...branding, admin_name: $('#adBrandName').value.trim(), admin_uid: $('#adBrandUid').value.trim() };
+    try { await patch('portal_settings/branding', out); branding = out; toast('Branding saved'); }
+    catch (err) { toast('Save failed: ' + err.message, 'bad'); }
+  });
+  await load();
+}
+
+/* ---------- Call devices ---------- */
+async function renderCallDevices() {
+  const view = $('#view');
+  view.innerHTML = `
+    <div class="page-head"><h3>Admin call devices</h3><div class="actions"><button class="btn ghost small" id="cdReload">Reload</button></div></div>
+    <div class="note">এই ডিভাইসগুলো admin call / bulk SMS gateway হিসেবে কাজ করে। Online ও permission স্টেটাস এখানে দেখুন।</div>
+    <div class="panel"><div class="table-wrap"><table class="tbl">
+      <thead><tr><th>Device</th><th>Model</th><th>Admin UID</th><th>Online</th><th>Permissions</th><th>Last seen</th></tr></thead>
+      <tbody id="cdBody"><tr><td colspan="6"><span class="loading">Loading…</span></td></tr></tbody>
+    </table></div></div>`;
+  let data = {};
+  const draw = () => {
+    const rows = Object.entries(data).map(([key, d]) => ({ key, ...(d || {}) })).sort((a, b) => (b.lastSeenAt || 0) - (a.lastSeenAt || 0));
+    if (!rows.length) { $('#cdBody').innerHTML = emptyRow(6, 'No admin call devices registered.'); return; }
+    $('#cdBody').innerHTML = rows.map(d => {
+      const online = d.online && (Date.now() - Number(d.lastSeenAt || 0) < 10 * 60 * 1000);
+      const flags = [
+        d.hasCallPermissions ? 'call ok' : 'call missing',
+        d.hasSendSmsPermission ? 'sms ok' : 'sms missing',
+        d.isDefaultDialer ? 'dialer' : '',
+        d.silenceCallSound ? 'silent' : '',
+        d.deferDuringMedia ? 'defer' : '',
+      ].filter(Boolean).join(' · ');
+      return `<tr data-key="${esc(d.key)}">
+        <td><code>${esc(d.deviceId || d.key)}</code></td>
+        <td>${esc(d.model || '—')}</td>
+        <td><code>${esc(shortText(d.adminUid || '', 14))}</code></td>
+        <td><span class="online-dot ${online ? 'on' : ''}"></span>${online ? 'ONLINE' : 'offline'}</td>
+        <td class="muted small">${esc(flags || '—')}</td>
+        <td>${esc(fmtDate(d.lastSeenAt))}</td>
+      </tr>`;
+    }).join('');
+  };
+  const load = async () => {
+    try { data = (await get('admin_call_devices')) || {}; draw(); }
+    catch (err) { $('#cdBody').innerHTML = emptyRow(6, 'Failed to load: ' + err.message); }
+  };
+  $('#cdReload').addEventListener('click', async () => { await load(); toast('Reloaded'); });
+  $('#cdBody').addEventListener('click', (e) => {
+    const tr = e.target.closest('tr[data-key]');
+    if (!tr) return;
+    const key = tr.dataset.key;
+    openJsonModal('Call device · ' + key, data[key], {
+      path: `admin_call_devices/${key}`,
+      onSave: async (d) => { await put(`admin_call_devices/${seg(key)}`, d); data[key] = d; draw(); },
+      onDelete: async () => { await del(`admin_call_devices/${seg(key)}`); delete data[key]; draw(); },
+    });
+  });
+  await load();
+}
+
+/* ---------- Audit logs ---------- */
+async function renderAuditLogs() {
+  const view = $('#view');
+  view.innerHTML = `
+    <div class="page-head"><h3>Admin audit logs</h3><div class="actions"><button class="btn ghost small" id="auReload">Reload</button><button class="btn danger small" id="auClear">Clear all</button></div></div>
+    <div class="toolbar"><input id="auSearch" class="inp" placeholder="Search action, admin, details" value="${esc(S.auditSearch)}"><span id="auCount" class="muted small"></span></div>
+    <div class="panel"><div class="table-wrap"><table class="tbl">
+      <thead><tr><th>Time</th><th>Action</th><th>Admin</th><th>Details</th><th>Key</th></tr></thead>
+      <tbody id="auBody"><tr><td colspan="5"><span class="loading">Loading…</span></td></tr></tbody>
+    </table></div></div>`;
+  let data = {};
+  const draw = () => {
+    const q = S.auditSearch.trim().toLowerCase();
+    const rows = Object.entries(data).map(([key, d]) => ({ key, ...(d || {}) }))
+      .filter(d => !q || [d.key, d.action, d.admin, d.details, d.timeStr].some(v => String(v || '').toLowerCase().includes(q)))
+      .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+    $('#auCount').textContent = `${rows.length} of ${Object.keys(data).length} logs`;
+    if (!rows.length) { $('#auBody').innerHTML = emptyRow(5, 'No audit logs match.'); return; }
+    $('#auBody').innerHTML = rows.slice(0, 250).map(d => `<tr data-key="${esc(d.key)}">
+      <td>${esc(fmtDate(d.timestamp))}</td>
+      <td><strong>${esc(d.action || '—')}</strong></td>
+      <td>${esc(d.admin || '—')}</td>
+      <td class="ell">${esc(shortText(d.details, 60))}</td>
+      <td><code>${esc(shortText(d.key, 18))}</code></td>
+    </tr>`).join('') + (rows.length > 250 ? `<tr><td colspan="5" class="empty">Showing first 250 of ${rows.length}. Use search to narrow down.</td></tr>` : '');
+  };
+  const load = async () => {
+    try { data = (await get('admin_audit_logs')) || {}; draw(); }
+    catch (err) { $('#auBody').innerHTML = emptyRow(5, 'Failed to load: ' + err.message); }
+  };
+  $('#auReload').addEventListener('click', async () => { await load(); toast('Reloaded'); });
+  $('#auSearch').addEventListener('input', (e) => { S.auditSearch = e.target.value; draw(); });
+  $('#auClear').addEventListener('click', async () => {
+    if (!confirm('Delete ALL admin audit logs permanently?')) return;
+    try { await del('admin_audit_logs'); data = {}; toast('Audit logs cleared'); draw(); }
+    catch (err) { toast('Clear failed: ' + err.message, 'bad'); }
+  });
+  $('#auBody').addEventListener('click', (e) => {
+    const tr = e.target.closest('tr[data-key]');
+    if (!tr) return;
+    const key = tr.dataset.key;
+    openJsonModal('Audit log · ' + key, data[key], {
+      path: `admin_audit_logs/${key}`,
+      onSave: async (d) => { await put(`admin_audit_logs/${seg(key)}`, d); data[key] = d; draw(); },
+      onDelete: async () => { await del(`admin_audit_logs/${seg(key)}`); delete data[key]; draw(); },
+    });
+  });
+  await load();
+}
+
+/* ---------- Deleted accounts ---------- */
+async function renderDeletedAccounts() {
+  const view = $('#view');
+  view.innerHTML = `
+    <div class="page-head"><h3>Deleted accounts</h3><div class="actions"><button class="btn ghost small" id="dlReload">Reload</button></div></div>
+    <div class="note">Tombstone থাকলে ওই UID লগইন করলে অ্যাকাউন্ট পার্মানেন্টলি ডিলিট হয়ে যায়। Tombstone সরালে ওই UID আর ডিলিট হবে না।</div>
+    <div class="panel panel-pad" style="margin-bottom:14px">
+      <div class="toolbar" style="margin-bottom:0">
+        <input id="dlUid" class="inp" placeholder="Firebase user UID" style="max-width:none;flex:1">
+        <button id="dlAdd" class="btn primary">Add tombstone</button>
+      </div>
+    </div>
+    <div class="panel"><div class="table-wrap"><table class="tbl">
+      <thead><tr><th>UID</th><th>Value</th><th></th></tr></thead>
+      <tbody id="dlBody"><tr><td colspan="3"><span class="loading">Loading…</span></td></tr></tbody>
+    </table></div></div>`;
+  let data = {};
+  const draw = () => {
+    const ids = Object.keys(data || {}).sort();
+    if (!ids.length) { $('#dlBody').innerHTML = emptyRow(3, 'No deleted account tombstones.'); return; }
+    $('#dlBody').innerHTML = ids.map(uid => `<tr>
+      <td><code>${esc(uid)}</code></td>
+      <td>${typeof data[uid] === 'object' ? `<code>${esc(JSON.stringify(data[uid]).slice(0, 80))}</code>` : esc(String(data[uid]))}</td>
+      <td><button class="btn danger small" data-remove="${esc(uid)}">Remove tombstone</button></td>
+    </tr>`).join('');
+    $$('#dlBody [data-remove]').forEach(b => b.addEventListener('click', async () => {
+      const uid = b.dataset.remove;
+      if (!confirm(`Remove tombstone for ${uid}?`)) return;
+      try { await del(`deleted_accounts/${seg(uid)}`); delete data[uid]; toast('Tombstone removed'); draw(); }
+      catch (err) { toast('Remove failed: ' + err.message, 'bad'); }
+    }));
+  };
+  const load = async () => {
+    try { data = (await get('deleted_accounts')) || {}; draw(); }
+    catch (err) { $('#dlBody').innerHTML = emptyRow(3, 'Failed to load: ' + err.message); }
+  };
+  $('#dlReload').addEventListener('click', async () => { await load(); toast('Reloaded'); });
+  $('#dlAdd').addEventListener('click', async () => {
+    const uid = $('#dlUid').value.trim();
+    if (!uid) { toast('UID required', 'bad'); return; }
+    if (/[.#$\[\]\/]/.test(uid)) { toast('Invalid UID', 'bad'); return; }
+    if (!confirm(`Add deletion tombstone for ${uid}? That user will be deleted on next login.`)) return;
+    try { await put(`deleted_accounts/${seg(uid)}`, true); data[uid] = true; $('#dlUid').value = ''; toast('Tombstone added'); draw(); }
+    catch (err) { toast('Add failed: ' + err.message, 'bad'); }
+  });
+  await load();
 }
 
 /* =====================================================================
