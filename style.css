@@ -138,13 +138,13 @@ textarea.inp{resize:vertical;min-height:76px}
 .key-row .arrow{color:var(--muted);font-size:12px}
 
 /* modal */
-.modal-wrap{position:fixed;inset:0;background:rgba(2,5,9,.72);backdrop-filter:blur(4px);z-index:100;display:flex;align-items:flex-start;justify-content:center;padding:28px 16px;overflow-y:auto}
-.modal{width:100%;max-width:560px;background:var(--panel);border:1px solid var(--line2);border-radius:14px;box-shadow:0 30px 90px rgba(0,0,0,.6);margin:auto 0}
+.modal-wrap{position:fixed;inset:0;background:rgba(2,5,9,.72);backdrop-filter:blur(4px);z-index:100;display:block;padding:20px 14px 40px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.modal{width:100%;max-width:560px;background:var(--panel);border:1px solid var(--line2);border-radius:14px;box-shadow:0 30px 90px rgba(0,0,0,.6);margin:0 auto}
 .modal.wide{max-width:760px}
-.modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel);z-index:3;border-radius:14px 14px 0 0}
 .modal-head h3{margin:0;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.modal-body{padding:18px 20px;max-height:75vh;overflow-y:auto}
-.modal-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:14px 20px;border-top:1px solid var(--line);background:rgba(255,255,255,.015)}
+.modal-body{padding:18px 20px;overflow:visible}
+.modal-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:14px 20px;border-top:1px solid var(--line);background:#111923;position:sticky;bottom:0;z-index:3;border-radius:0 0 14px 14px;box-shadow:0 -8px 22px rgba(0,0,0,.25)}
 .spacer{flex:1}
 .meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;background:#0b1118;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:15px;font-size:12.5px}
 .meta-grid > div{display:flex;flex-direction:column;gap:2px;min-width:0}
@@ -179,6 +179,12 @@ textarea.inp{resize:vertical;min-height:76px}
   .view{padding:16px 14px 50px}
   .form-grid{grid-template-columns:1fr}
   .meta-grid{grid-template-columns:1fr}
-  .modal-wrap{padding:12px 10px}
+  .modal-wrap{padding:10px 8px 28px}
+  .modal{max-width:none}
+  .modal-head{padding:14px 16px}
+  .modal-body{padding:14px 16px}
+  .modal-foot{padding:12px 16px}
+  .modal-foot .btn{flex:1 1 auto;min-width:calc(50% - 8px)}
+  .modal-foot .spacer{display:none}
   .toolbar .inp{max-width:none;flex:1;min-width:160px}
 }
