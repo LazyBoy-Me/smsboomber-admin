@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SMS Boomber · Admin Panel</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="loginScreen" class="login-screen">
+  <div class="login-card">
+    <div class="brand-mark">SB</div>
+    <h1>Admin Console</h1>
+    <p class="muted">SMS Boomber · Firebase RTDB</p>
+    <label class="lbl" for="loginUid">Admin UID</label>
+    <input id="loginUid" class="inp" autocomplete="off" spellcheck="false" placeholder="admin uid">
+    <div id="loginErr" class="err"></div>
+    <button id="loginBtn" class="btn primary wide">Sign in</button>
+    <p class="hint">Verified against <code>/admins/{uid}</code> · live database</p>
+  </div>
+</div>
+
+<div id="app" class="app hidden">
+  <aside id="sidebar" class="sidebar">
+    <div class="side-head">
+      <div class="brand-mark small">SB</div>
+      <div>
+        <div class="side-title">Admin Console</div>
+        <div class="side-sub">sms boomber</div>
+      </div>
+    </div>
+    <nav id="nav" class="nav"></nav>
+    <div class="side-foot">
+      <div class="uid-chip"><span class="dot"></span><span id="sideUid"></span></div>
+      <button id="logoutBtn" class="btn ghost small">Log out</button>
+    </div>
+  </aside>
+  <div id="backdrop" class="backdrop"></div>
+  <main class="main">
+    <header class="topbar">
+      <button id="menuBtn" class="icon-btn" aria-label="Menu">☰</button>
+      <div class="top-title">
+        <h2 id="pageTitle">Dashboard</h2>
+        <div id="pageSub" class="muted small">live database</div>
+      </div>
+      <div class="top-actions">
+        <span id="connBadge" class="badge ok">connected</span>
+        <button id="refreshBtn" class="btn ghost small">Refresh</button>
+      </div>
+    </header>
+    <section id="view" class="view"></section>
+  </main>
+</div>
+
+<div id="modalRoot"></div>
+<div id="toastRoot" class="toast-root"></div>
+<script src="app.js"></script>
+</body>
+</html>
