@@ -116,6 +116,7 @@ const S = {
   txSearch: '', txType: 'ALL',
   dbNode: 'portal_settings', dbFilter: '',
   announceFilter: '',
+  planSeg: 'all', planSearch: '', planKey: 'all',
 };
 
 /* ---------- nav ---------- */
@@ -130,6 +131,8 @@ const ICONS = {
   sliders: '<path d="M4 6h10"/><path d="M18 6h2"/><circle cx="16" cy="6" r="2"/><path d="M4 12h2"/><path d="M10 12h10"/><circle cx="8" cy="12" r="2"/><path d="M4 18h8"/><path d="M16 18h4"/><circle cx="14" cy="18" r="2"/>',
   box: '<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3.3 8.2L12 13l8.7-4.8"/><path d="M12 13v8.5"/>',
   db: '<ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/><path d="M4 11.5v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',
+  card: '<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/><path d="M6.5 15h4"/>',
+  tag: '<path d="M20.5 13.5l-7 7a2 2 0 0 1-2.8 0L3 12.8V3h9.8l7.7 7.7a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
 };
 function icon(name) {
   return `<svg viewBox="0 0 24 24">${ICONS[name] || ''}</svg>`;
@@ -137,6 +140,7 @@ function icon(name) {
 const NAV = [
   { id: 'dashboard', label: 'Dashboard', icon: 'grid', sub: 'live overview' },
   { id: 'users', label: 'Users', icon: 'users', sub: 'balances, profiles, sessions' },
+  { id: 'plans', label: 'Plans & Subscribers', icon: 'card', sub: 'who bought which plan, SMS left, expiry' },
   { id: 'deposits', label: 'Deposits', icon: 'inbox', sub: 'approve, reject, credit' },
   { id: 'transactions', label: 'Transactions', icon: 'arrows', sub: 'wallet history' },
   { id: 'devices', label: 'Devices', icon: 'device', sub: 'registered devices' },
@@ -144,6 +148,7 @@ const NAV = [
   { id: 'announcements', label: 'Announcements', icon: 'megaphone', sub: 'push notices' },
   { id: 'blacklist', label: 'Blacklist', icon: 'ban', sub: 'blocked numbers' },
   { id: 'settings', label: 'Portal Settings', icon: 'sliders', sub: 'app config & flags' },
+  { id: 'packages', label: 'Packages', icon: 'tag', sub: 'plan prices, qty, duration' },
   { id: 'releases', label: 'App Releases', icon: 'box', sub: 'APK releases in RTDB' },
   { sep: true },
   { id: 'database', label: 'Database', icon: 'db', sub: 'raw node browser' },
@@ -167,12 +172,14 @@ function openSidebar() { $('#sidebar').classList.add('open'); $('#backdrop').cla
 const RENDERERS = {
   dashboard: renderDashboard,
   users: renderUsers,
+  plans: renderPlans,
   deposits: renderDeposits,
   transactions: renderTransactions,
   devices: renderDevices,
   announcements: renderAnnouncements,
   blacklist: renderBlacklist,
   settings: renderSettings,
+  packages: renderPackages,
   releases: renderReleases,
   database: renderDatabase,
 };
@@ -262,6 +269,403 @@ async function renderDashboard() {
 }
 
 /* =====================================================================
+   PLANS / SUBSCRIBERS
+   ===================================================================== */
+async function loadPackages(force = false) {
+  if (S.cache.packages && !force) return S.cache.packages;
+  const [pk, cpk] = await Promise.all([get('packages').catch(() => null), get('call_packages').catch(() => null)]);
+  S.cache.packages = { packages: pk || {}, callPackages: cpk || {} };
+  return S.cache.packages;
+}
+function planSummary(u) {
+  const now = Date.now();
+  u = u || {};
+  const ap = u.activePackage || null;
+  const cp = u.activeCallPackage || null;
+  const bp = u.activeBulkSmsPackage || null;
+  const back = u.pausedPaidBackup || null;
+  const bap = back && back.activePackage ? back.activePackage : null;
+  const bcp = back && back.activeCallPackage ? back.activeCallPackage : null;
+  const main = ap || bap || null;
+  const isPaused = !!(main && main.paused);
+  let expiry = null;
+  if (main) {
+    if (main.paused) expiry = now + Number(main.pausedRemainingMs || 0);
+    else if (main.expiresAt) expiry = Number(main.expiresAt);
+  }
+  if (!expiry && cp && cp.expiresAt) expiry = Number(cp.expiresAt);
+  if (!expiry && bcp && bcp.expiresAt) expiry = Number(bcp.expiresAt);
+  const expMs = expiry ? expiry - now : null;
+  const expired = !isPaused && expMs != null && expMs < 0;
+  const paidPlans = [ap, cp, bap, bcp].filter(Boolean).filter((p) => !p.isFreeTrial);
+  const trialPlans = [ap, cp, bap, bcp].filter(Boolean).filter((p) => p.isFreeTrial);
+  const bulkPaid = bp ? !bp.isFreeTrial : false;
+  let segment = 'free';
+  if (paidPlans.length || bulkPaid) segment = 'paid';
+  else if (trialPlans.length || (Number(u.freeClaimCount) || 0) > 0) segment = 'trial';
+  const mainPlan = main || cp || null;
+  const keys = [ap, cp, bp, bap, bcp].filter(Boolean).map((p) => p.key).filter(Boolean);
+  return {
+    segment, expired, isPaused,
+    pausedMs: main && main.paused ? Number(main.pausedRemainingMs || 0) : null,
+    mainKey: mainPlan ? (mainPlan.key || '') : (bp ? (bp.key || '') : ''),
+    mainName: mainPlan ? (mainPlan.name || mainPlan.key || '—') : (bp ? (bp.name || bp.key || '—') : '—'),
+    expiry, expMs,
+    sms: ap ? (ap.unlimited ? '∞' : (ap.remaining ?? '—')) : (bp ? `${bp.unlimited ? '∞' : (bp.remaining ?? '—')} bulk` : '—'),
+    calls: cp ? (cp.unlimited ? '∞' : (cp.remaining ?? '—')) : '—',
+    bulk: bp ? (bp.unlimited ? '∞' : (bp.remaining ?? '—')) : '—',
+    keys: [...new Set(keys)],
+  };
+}
+function daysLeftText(expMs) {
+  if (expMs == null) return '—';
+  if (expMs < 0) return 'Expired';
+  const days = Math.floor(expMs / 86400000);
+  const hrs = Math.floor((expMs % 86400000) / 3600000);
+  if (days >= 1) return `${days}d ${hrs}h`;
+  if (hrs >= 1) return `${hrs}h ${Math.floor((expMs % 3600000) / 60000)}m`;
+  return `${Math.max(1, Math.floor(expMs / 60000))}m`;
+}
+function segmentBadge(seg) {
+  if (seg === 'paid') return '<span class="badge ok">PAID</span>';
+  if (seg === 'trial') return '<span class="badge info">FREE TRIAL</span>';
+  return '<span class="badge">FREE</span>';
+}
+function planRows() {
+  return Object.entries(S.cache.users || {}).map(([uid, u]) => ({ uid, user: u || {}, sum: planSummary(u || {}) }))
+    .sort((a, b) => (b.user.createdAt || 0) - (a.user.createdAt || 0));
+}
+function planMatches(r, q, keyFilter) {
+  if (keyFilter && keyFilter !== 'all') {
+    if (keyFilter === 'none') { if (r.sum.keys.length || r.sum.segment !== 'free') return false; }
+    else if (!r.sum.keys.includes(keyFilter)) return false;
+  }
+  if (!q) return true;
+  const u = r.user;
+  return [r.uid, u.name, u.email, u.phone, u.username, r.sum.mainName, r.sum.mainKey, ...r.sum.keys]
+    .some((v) => String(v || '').toLowerCase().includes(q));
+}
+async function renderPlans() {
+  const view = $('#view');
+  view.innerHTML = `
+    <div class="page-head">
+      <h3>Plans &amp; subscribers</h3>
+      <div class="actions"><button class="btn ghost small" id="planReload">Reload</button></div>
+    </div>
+    <div id="planTabs" class="tabs"></div>
+    <div class="toolbar">
+      <input id="planSearch" class="inp" placeholder="Search user, email, phone or plan" value="${esc(S.planSearch)}">
+      <select id="planKey" class="inp"><option value="all">All plans</option></select>
+      <span id="planCount" class="muted small"></span>
+    </div>
+    <div class="panel"><div class="table-wrap"><table class="tbl">
+      <thead><tr><th>User</th><th>Segment</th><th>Plan</th><th>Expires</th><th>Time left</th><th>SMS left</th><th>Calls left</th><th>Bulk SMS</th></tr></thead>
+      <tbody id="planBody"><tr><td colspan="8"><span class="loading">Loading users…</span></td></tr></tbody>
+    </table></div></div>`;
+
+  const fillPlanSelect = () => {
+    const keys = new Map();
+    for (const r of planRows()) {
+      const u = r.user;
+      for (const p of [u.activePackage, u.activeCallPackage, u.activeBulkSmsPackage, u.pausedPaidBackup && u.pausedPaidBackup.activePackage, u.pausedPaidBackup && u.pausedPaidBackup.activeCallPackage]) {
+        if (p && p.key) keys.set(p.key, p.name || p.key);
+      }
+    }
+    const sel = $('#planKey');
+    const current = S.planKey;
+    sel.innerHTML = `<option value="all">All plans</option><option value="none">No plan (free)</option>` +
+      [...keys.entries()].sort((a, b) => a[1].localeCompare(b[1])).map(([k, n]) => `<option value="${esc(k)}">${esc(n)} (${esc(k)})</option>`).join('');
+    if ([...keys.keys()].includes(current) || current === 'all' || current === 'none') sel.value = current;
+    else { S.planKey = 'all'; sel.value = 'all'; }
+  };
+  const drawTabs = () => {
+    const rows = planRows();
+    const counts = {
+      all: rows.length,
+      paid: rows.filter((r) => r.sum.segment === 'paid').length,
+      trial: rows.filter((r) => r.sum.segment === 'trial').length,
+      free: rows.filter((r) => r.sum.segment === 'free').length,
+      expired: rows.filter((r) => r.sum.expired).length,
+    };
+    const defs = [['all', 'All'], ['paid', 'Paid'], ['trial', 'Free Trial'], ['free', 'Free'], ['expired', 'Expired']];
+    $('#planTabs').innerHTML = defs.map(([id, label]) => `<button class="tab ${S.planSeg === id ? 'active' : ''}" data-seg="${id}">${label}<span class="n">${counts[id]}</span></button>`).join('');
+    $$('#planTabs .tab').forEach((b) => b.addEventListener('click', () => { S.planSeg = b.dataset.seg; drawTabs(); drawPlanTable(); }));
+  };
+  try {
+    await loadUsers();
+    fillPlanSelect();
+    drawTabs();
+    drawPlanTable();
+  } catch (err) {
+    $('#planBody').innerHTML = `<tr><td colspan="8" class="empty">Failed to load: ${esc(err.message)}</td></tr>`;
+  }
+  $('#planReload').addEventListener('click', async () => {
+    try { await loadUsers(true); fillPlanSelect(); drawTabs(); drawPlanTable(); toast('Subscribers reloaded'); }
+    catch (err) { toast('Reload failed: ' + err.message, 'bad'); }
+  });
+  $('#planSearch').addEventListener('input', (e) => { S.planSearch = e.target.value; drawPlanTable(); });
+  $('#planKey').addEventListener('change', (e) => { S.planKey = e.target.value; drawPlanTable(); });
+  $('#planBody').addEventListener('click', (e) => {
+    const tr = e.target.closest('tr[data-uid]');
+    if (tr) openPlanModal(tr.dataset.uid);
+  });
+}
+function drawPlanTable() {
+  const tbody = $('#planBody');
+  if (!tbody || !S.cache.users) return;
+  const q = S.planSearch.trim().toLowerCase();
+  let rows = planRows().filter((r) => planMatches(r, q, S.planKey));
+  if (S.planSeg !== 'all') {
+    if (S.planSeg === 'expired') rows = rows.filter((r) => r.sum.expired);
+    else rows = rows.filter((r) => r.sum.segment === S.planSeg);
+  }
+  $('#planCount').textContent = `${rows.length} users`;
+  const limit = 250;
+  const shown = rows.slice(0, limit);
+  if (!shown.length) { tbody.innerHTML = `<tr><td colspan="8" class="empty">No subscribers match.</td></tr>`; return; }
+  tbody.innerHTML = shown.map((r) => {
+    const u = r.user, s = r.sum;
+    return `<tr data-uid="${esc(r.uid)}">
+      <td><strong>${esc(u.name || '—')}</strong><div class="muted small">${esc(u.email || u.phone || '')}</div></td>
+      <td>${segmentBadge(s.segment)}${s.expired ? ' <span class="badge bad">EXPIRED</span>' : ''}</td>
+      <td><span class="ell">${esc(s.mainName || '—')}</span>${s.mainKey ? `<div class="muted small"><code>${esc(s.mainKey)}</code>${s.isPaused ? ' · paused' : ''}</div>` : ''}</td>
+      <td>${esc(fmtDate(s.expiry))}</td>
+      <td>${s.isPaused ? `<span class="badge warn">PAUSED</span> ${esc(daysLeftText(s.expMs))}` : esc(daysLeftText(s.expMs))}</td>
+      <td><strong>${esc(String(s.sms))}</strong></td>
+      <td>${esc(String(s.calls))}</td>
+      <td>${esc(String(s.bulk))}</td>
+    </tr>`;
+  }).join('') + (rows.length > limit ? `<tr><td colspan="8" class="empty">Showing first ${limit} of ${rows.length}. Use search or filters to narrow down.</td></tr>` : '');
+}
+async function openPlanModal(uid) {
+  let u, pkData;
+  try {
+    [u, pkData] = await Promise.all([get(`users/${seg(uid)}`), loadPackages()]);
+  } catch (err) { toast('Failed to load user: ' + err.message, 'bad'); return; }
+  if (!u) { toast('User not found', 'bad'); return; }
+  const ap = u.activePackage || null, cp = u.activeCallPackage || null, bp = u.activeBulkSmsPackage || null;
+  const back = u.pausedPaidBackup || null;
+  const sum = planSummary(u);
+  const pk = pkData.packages || {}, cpk = pkData.callPackages || {};
+  const body = `
+    <div class="meta-grid">
+      <div><span>User</span><strong>${esc(u.name || '—')}</strong><code>${esc(u.email || '')}</code></div>
+      <div><span>UID</span><code>${esc(uid)}</code></div>
+      <div><span>Segment</span>${segmentBadge(sum.segment)}${sum.expired ? ' <span class="badge bad">EXPIRED</span>' : ''}</div>
+      <div><span>Time left</span>${esc(daysLeftText(sum.expMs))}</div>
+    </div>
+
+    <div class="sec-title">SMS plan · activePackage</div>
+    <div class="form-grid">
+      <label class="field full">Quick set from /packages
+        <select id="pf_preset" class="inp">
+          <option value="">— manual / keep current —</option>
+          ${Object.entries(pk).map(([k, p]) => `<option value="${esc(k)}">${esc(p.name || k)} · ${p.unlimited ? '∞' : (p.qty ?? 0)} SMS · ${esc(String(p.durationHours || 0))}h · ৳${esc(String(p.price ?? 0))}</option>`).join('')}
+        </select>
+      </label>
+      <label class="field">Package key<input id="pf_key" class="inp" value="${esc(ap ? ap.key || '' : '')}" placeholder="pkg_1"></label>
+      <label class="field">Plan name<input id="pf_name" class="inp" value="${esc(ap ? ap.name || '' : '')}"></label>
+      <label class="field">SMS remaining<input id="pf_remaining" class="inp" type="number" step="1" value="${esc(ap ? (ap.unlimited ? 999999 : (ap.remaining ?? 0)) : '')}"></label>
+      <label class="field">Expires at<input id="pf_expires" class="inp" type="datetime-local" value="${esc(ap ? toLocalInput(ap.paused ? Date.now() + Number(ap.pausedRemainingMs || 0) : ap.expiresAt) : '')}"></label>
+      <label class="check-row"><input type="checkbox" id="pf_unlimited" ${ap && ap.unlimited ? 'checked' : ''}> Unlimited SMS</label>
+      <label class="check-row"><input type="checkbox" id="pf_free" ${ap && ap.isFreeTrial ? 'checked' : ''}> Free trial</label>
+      <label class="check-row full"><input type="checkbox" id="pf_remove" ${!ap ? 'checked' : ''}> Remove activePackage</label>
+    </div>
+
+    <div class="sec-title">Call plan · activeCallPackage</div>
+    <div class="form-grid">
+      <label class="field full">Quick set from /call_packages
+        <select id="cf_preset" class="inp">
+          <option value="">— manual / keep current —</option>
+          ${Object.entries(cpk).map(([k, p]) => `<option value="${esc(k)}">${esc(p.name || k)} · ${p.unlimited ? '∞' : (p.qty ?? 0)} calls · ${esc(String(p.durationHours || 0))}h · ৳${esc(String(p.price ?? 0))}</option>`).join('')}
+        </select>
+      </label>
+      <label class="field">Package key<input id="cf_key" class="inp" value="${esc(cp ? cp.key || '' : '')}" placeholder="call_pkg_1"></label>
+      <label class="field">Plan name<input id="cf_name" class="inp" value="${esc(cp ? cp.name || '' : '')}"></label>
+      <label class="field">Calls remaining<input id="cf_remaining" class="inp" type="number" step="1" value="${esc(cp ? (cp.unlimited ? 999999 : (cp.remaining ?? 0)) : '')}"></label>
+      <label class="field">Expires at<input id="cf_expires" class="inp" type="datetime-local" value="${esc(cp ? toLocalInput(cp.paused ? Date.now() + Number(cp.pausedRemainingMs || 0) : cp.expiresAt) : '')}"></label>
+      <label class="check-row"><input type="checkbox" id="cf_unlimited" ${cp && cp.unlimited ? 'checked' : ''}> Unlimited calls</label>
+      <label class="check-row"><input type="checkbox" id="cf_free" ${cp && cp.isFreeTrial ? 'checked' : ''}> Free trial</label>
+      <label class="check-row full"><input type="checkbox" id="cf_remove" ${!cp ? 'checked' : ''}> Remove activeCallPackage</label>
+    </div>
+
+    <div class="sec-title">Bulk SMS · activeBulkSmsPackage</div>
+    <div class="form-grid">
+      <label class="field">Package key<input id="bf_key" class="inp" value="${esc(bp ? bp.key || '' : '')}" placeholder="bulk_1"></label>
+      <label class="field">Plan name<input id="bf_name" class="inp" value="${esc(bp ? bp.name || '' : '')}"></label>
+      <label class="field">Bulk SMS remaining<input id="bf_remaining" class="inp" type="number" step="1" value="${esc(bp ? (bp.unlimited ? 999999 : (bp.remaining ?? 0)) : '')}"></label>
+      <label class="check-row" style="align-self:end"><input type="checkbox" id="bf_unlimited" ${bp && bp.unlimited ? 'checked' : ''}> Unlimited bulk SMS</label>
+      <label class="check-row full"><input type="checkbox" id="bf_remove" ${!bp ? 'checked' : ''}> Remove activeBulkSmsPackage</label>
+    </div>
+
+    ${back ? `<div class="sec-title">Paused backup · pausedPaidBackup</div>
+      <div class="note">Paused plan: ${esc((back.activePackage && back.activePackage.name) || (back.activeCallPackage && back.activeCallPackage.name) || 'plan')} · ${esc(daysLeftText(sum.pausedMs))} left</div>
+      <label class="check-row"><input type="checkbox" id="pb_remove"> Remove paused backup</label>` : ''}
+  `;
+  const footer = `<button class="btn" id="pmProfile">Full profile</button><span class="spacer"></span><button class="btn ghost" data-close>Cancel</button><button class="btn primary" id="pmSave">Save plan</button>`;
+  openModal({ title: 'Plan · ' + (u.name || u.email || uid), body, footer, wide: true });
+
+  const markPreset = (selId) => { const el = $('#' + selId); if (el) el.dataset.used = '1'; };
+  $('#pf_preset').addEventListener('change', (e) => {
+    const p = pk[e.target.value]; if (!p) return;
+    const isBulk = String(p.category || '').toLowerCase().includes('bulk');
+    if (isBulk) {
+      $('#bf_remove').checked = false;
+      $('#bf_key').value = e.target.value;
+      $('#bf_name').value = p.name || e.target.value;
+      $('#bf_unlimited').checked = !!p.unlimited;
+      $('#bf_remaining').value = p.unlimited ? 999999 : Number(p.qty ?? p.bulkSmsQty ?? 0);
+      e.target.value = '';
+    } else {
+      $('#pf_remove').checked = false;
+      $('#pf_key').value = e.target.value;
+      $('#pf_name').value = p.name || e.target.value;
+      $('#pf_unlimited').checked = !!p.unlimited;
+      $('#pf_remaining').value = p.unlimited ? 999999 : Number(p.qty ?? 0);
+      $('#pf_free').checked = Number(p.price ?? 0) === 0 || e.target.value === 'free_trial_pack';
+      $('#pf_expires').value = p.durationHours ? toLocalInput(Date.now() + Number(p.durationHours) * 3600000) : '';
+      markPreset('pf_preset');
+    }
+  });
+  $('#cf_preset').addEventListener('change', (e) => {
+    const p = cpk[e.target.value]; if (!p) return;
+    $('#cf_remove').checked = false;
+    $('#cf_key').value = e.target.value;
+    $('#cf_name').value = p.name || e.target.value;
+    $('#cf_unlimited').checked = !!p.unlimited;
+    $('#cf_remaining').value = p.unlimited ? 999999 : Number(p.qty ?? 0);
+    $('#cf_free').checked = Number(p.price ?? 0) === 0;
+    $('#cf_expires').value = p.durationHours ? toLocalInput(Date.now() + Number(p.durationHours) * 3600000) : '';
+    markPreset('cf_preset');
+  });
+
+  $('#pmProfile').addEventListener('click', () => { closeModal(); openUserModal(uid); });
+  $('#pmSave').addEventListener('click', async () => {
+    const upd = {};
+    const ts = (v) => v ? new Date(v).getTime() : 0;
+
+    // SMS plan
+    if ($('#pf_remove').checked) upd.activePackage = null;
+    else {
+      const key = $('#pf_key').value.trim(), name = $('#pf_name').value.trim();
+      const expVal = $('#pf_expires').value;
+      const filled = key || name || expVal || $('#pf_remaining').value !== '' || $('#pf_unlimited').checked || $('#pf_free').checked;
+      if (filled) {
+        const usedPreset = $('#pf_preset').value !== '';
+        const obj = usedPreset ? {} : { ...(ap || {}) };
+        obj.key = key;
+        obj.name = name || key;
+        obj.unlimited = $('#pf_unlimited').checked;
+        obj.remaining = obj.unlimited ? 999999 : Number($('#pf_remaining').value || 0);
+        if (!Number.isFinite(obj.remaining)) { toast('SMS remaining must be a number', 'bad'); return; }
+        obj.expiresAt = ts(expVal);
+        if ($('#pf_free').checked) obj.isFreeTrial = true; else delete obj.isFreeTrial;
+        if (usedPreset) { delete obj.paused; delete obj.pausedAt; delete obj.pausedRemainingMs; }
+        upd.activePackage = obj;
+      }
+    }
+
+    // Call plan
+    if ($('#cf_remove').checked) upd.activeCallPackage = null;
+    else {
+      const key = $('#cf_key').value.trim(), name = $('#cf_name').value.trim();
+      const expVal = $('#cf_expires').value;
+      const filled = key || name || expVal || $('#cf_remaining').value !== '' || $('#cf_unlimited').checked || $('#cf_free').checked;
+      if (filled) {
+        const usedPreset = $('#cf_preset').value !== '';
+        const obj = usedPreset ? {} : { ...(cp || {}) };
+        obj.key = key;
+        obj.name = name || key;
+        obj.unlimited = $('#cf_unlimited').checked;
+        obj.remaining = obj.unlimited ? 999999 : Number($('#cf_remaining').value || 0);
+        if (!Number.isFinite(obj.remaining)) { toast('Calls remaining must be a number', 'bad'); return; }
+        obj.expiresAt = ts(expVal);
+        if (usedPreset) {
+          const preset = cpk[$('#cf_preset').value];
+          if (preset && preset.callsPerRequest != null) obj.callsPerRequest = preset.callsPerRequest;
+          delete obj.paused; delete obj.pausedAt; delete obj.pausedRemainingMs;
+        }
+        if ($('#cf_free').checked) obj.isFreeTrial = true; else delete obj.isFreeTrial;
+        upd.activeCallPackage = obj;
+      }
+    }
+
+    // Bulk SMS
+    if ($('#bf_remove').checked) upd.activeBulkSmsPackage = null;
+    else {
+      const key = $('#bf_key').value.trim(), name = $('#bf_name').value.trim();
+      const filled = key || name || $('#bf_remaining').value !== '' || $('#bf_unlimited').checked;
+      if (filled) {
+        const obj = { ...(bp || {}) };
+        obj.key = key;
+        obj.name = name || key;
+        obj.unlimited = $('#bf_unlimited').checked;
+        obj.remaining = obj.unlimited ? 999999 : Number($('#bf_remaining').value || 0);
+        if (!Number.isFinite(obj.remaining)) { toast('Bulk SMS remaining must be a number', 'bad'); return; }
+        upd.activeBulkSmsPackage = obj;
+      }
+    }
+
+    const pbRemove = $('#pb_remove');
+    if (pbRemove && pbRemove.checked) upd.pausedPaidBackup = null;
+
+    try {
+      await patch(`users/${seg(uid)}`, upd);
+      const fresh = await get(`users/${seg(uid)}`);
+      if (S.cache.users && fresh) S.cache.users[uid] = fresh;
+      toast('Plan updated');
+      closeModal();
+      if (S.page === 'plans') go('plans');
+      if (S.page === 'users') drawUsersTable();
+    } catch (err) { toast('Save failed: ' + err.message, 'bad'); }
+  });
+}
+
+/* =====================================================================
+   PACKAGES
+   ===================================================================== */
+async function renderPackages() {
+  const view = $('#view');
+  view.innerHTML = `
+    <div class="page-head">
+      <h3>Packages &amp; prices</h3>
+      <div class="actions">
+        <button class="btn ghost small" id="pkgReload">Reload</button>
+        <button class="btn primary small" id="pkgSave">Save both</button>
+      </div>
+    </div>
+    <div class="note">এখানে /packages আর /call_packages এডিট করলে অ্যাপের প্ল্যান লিস্ট, দাম, SMS কোটো আর মেয়াদ বদলে যাবে।</div>
+    <div class="panel panel-pad" style="margin-bottom:14px">
+      <div class="path">packages · SMS / combo / bulk plans</div>
+      <textarea id="pkgArea" class="code-area" spellcheck="false">Loading…</textarea>
+    </div>
+    <div class="panel panel-pad">
+      <div class="path">call_packages · call plans</div>
+      <textarea id="cpkgArea" class="code-area" spellcheck="false">Loading…</textarea>
+    </div>`;
+  const load = async () => {
+    try {
+      const [pk, cpk] = await Promise.all([get('packages'), get('call_packages')]);
+      $('#pkgArea').value = JSON.stringify(pk || {}, null, 2);
+      $('#cpkgArea').value = JSON.stringify(cpk || {}, null, 2);
+    } catch (err) { toast('Load failed: ' + err.message, 'bad'); }
+  };
+  $('#pkgReload').addEventListener('click', async () => { await load(); toast('Reloaded'); });
+  $('#pkgSave').addEventListener('click', async () => {
+    let pk, cpk;
+    try { pk = JSON.parse($('#pkgArea').value); cpk = JSON.parse($('#cpkgArea').value); }
+    catch (err) { toast('Invalid JSON: ' + err.message, 'bad'); return; }
+    if (!confirm('Save /packages and /call_packages?')) return;
+    try {
+      await Promise.all([put('packages', pk), put('call_packages', cpk)]);
+      S.cache.packages = null;
+      toast('Packages saved');
+    } catch (err) { toast('Save failed: ' + err.message, 'bad'); }
+  });
+  await load();
+}
+
+/* =====================================================================
    USERS
    ===================================================================== */
 async function loadUsers(force = false) {
@@ -289,8 +693,8 @@ async function renderUsers() {
       <span id="userCount" class="muted small"></span>
     </div>
     <div class="panel"><div class="table-wrap"><table class="tbl">
-      <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Balance</th><th>Status</th><th>UID</th><th>Joined</th></tr></thead>
-      <tbody id="usersBody"><tr><td colspan="7"><span class="loading">Loading users…</span></td></tr></tbody>
+      <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Balance</th><th>Status</th><th>Plan</th><th>SMS left</th><th>UID</th><th>Joined</th></tr></thead>
+      <tbody id="usersBody"><tr><td colspan="9"><span class="loading">Loading users…</span></td></tr></tbody>
     </table></div></div>
     <div id="userPager" class="pager"></div>`;
 
@@ -300,7 +704,7 @@ async function renderUsers() {
     await loadUsers();
     drawUsersTable();
   } catch (err) {
-    $('#usersBody').innerHTML = `<tr><td colspan="7" class="empty">Failed to load users: ${esc(err.message)}</td></tr>`;
+    $('#usersBody').innerHTML = `<tr><td colspan="9" class="empty">Failed to load users: ${esc(err.message)}</td></tr>`;
   }
   $('#userPager').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-p]');
@@ -325,18 +729,23 @@ function drawUsersTable() {
   const rows = list.slice(start, start + PAGE_SIZE_USERS);
   $('#userCount').textContent = `${total} found`;
   if (!rows.length) {
-    tbody.innerHTML = `<tr><td colspan="7" class="empty">No users match.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="9" class="empty">No users match.</td></tr>`;
   } else {
-    tbody.innerHTML = rows.map(u => `
+    tbody.innerHTML = rows.map(u => {
+      const s = planSummary(u);
+      return `
       <tr data-uid="${esc(u.uid)}">
         <td><strong>${esc(u.name || '—')}</strong></td>
         <td class="ell">${esc(u.email || '—')}</td>
         <td>${esc(u.phone || '—')}</td>
         <td>${Number(u.balance || 0).toLocaleString()}</td>
         <td>${statusBadge(u.statusTag || 'ACTIVE')}</td>
+        <td>${segmentBadge(s.segment)}<div class="muted small ell">${esc(s.mainName || '—')}</div></td>
+        <td>${esc(String(s.sms))}</td>
         <td><code>${esc(String(u.uid).slice(0, 10))}…</code></td>
         <td>${esc(fmtDateOnly(u.createdAt))}</td>
-      </tr>`).join('');
+      </tr>`;
+    }).join('');
   }
   $('#userPager').innerHTML = total > PAGE_SIZE_USERS
     ? `<button class="btn ghost small" data-p="-1" ${S.userPage <= 1 ? 'disabled' : ''}>Prev</button><span>Page ${S.userPage} / ${pages}</span><button class="btn ghost small" data-p="1" ${S.userPage >= pages ? 'disabled' : ''}>Next</button>`
@@ -347,6 +756,7 @@ async function openUserModal(uid) {
   try { u = await get(`users/${seg(uid)}`); } catch (err) { toast('Failed to load user: ' + err.message, 'bad'); return; }
   if (!u) { toast('User not found', 'bad'); return; }
   const devCount = u.loggedInDevices ? Object.keys(u.loggedInDevices).length : 0;
+  const ps = planSummary(u);
   const body = `
     <div class="meta-grid">
       <div><span>UID</span><code>${esc(uid)}</code></div>
@@ -355,6 +765,10 @@ async function openUserModal(uid) {
       <div><span>Refer code</span><code>${esc(u.referCode || '—')}</code></div>
       <div><span>Referred by</span><code>${esc(u.referredByCode || '—')}</code></div>
       <div><span>Session</span>${esc(u.activeSession ? `${u.activeSession.model || 'device'} · ${fmtDate(u.activeSession.loginAt)}` : '—')}</div>
+      <div><span>Segment</span>${segmentBadge(ps.segment)}${ps.expired ? ' <span class="badge bad">EXPIRED</span>' : ''}</div>
+      <div><span>Plan</span>${esc(ps.mainName || '—')}</div>
+      <div><span>SMS left</span><strong>${esc(String(ps.sms))}</strong></div>
+      <div><span>Time left</span>${esc(ps.isPaused ? 'PAUSED · ' : '')}${esc(daysLeftText(ps.expMs))}</div>
     </div>
     <div class="form-grid">
       <label class="field">Name<input id="uf_name" class="inp" value="${esc(u.name || '')}"></label>
@@ -368,8 +782,10 @@ async function openUserModal(uid) {
       <label class="field">Expires at<input id="uf_expiresAt" class="inp" type="datetime-local" value="${esc(toLocalInput(u.expiresAt))}"></label>
       <label class="field">Bio<input id="uf_bio" class="inp" value="${esc(u.bio || '')}"></label>
     </div>`;
-  const footer = `<button id="ufDelete" class="btn danger">Delete user</button><span class="spacer"></span><button class="btn ghost" data-close>Cancel</button><button id="ufSave" class="btn primary">Save changes</button>`;
+  const footer = `<button id="ufDelete" class="btn danger">Delete user</button><button id="ufPlan" class="btn">Edit plan</button><span class="spacer"></span><button class="btn ghost" data-close>Cancel</button><button id="ufSave" class="btn primary">Save changes</button>`;
   openModal({ title: u.name || u.email || 'User', body, footer, wide: true });
+
+  $('#ufPlan').addEventListener('click', () => { closeModal(); openPlanModal(uid); });
 
   $('#ufSave').addEventListener('click', async () => {
     const data = {
