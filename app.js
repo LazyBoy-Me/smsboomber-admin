@@ -2,6 +2,7 @@
    Direct Firebase RTDB REST client. No build step, no dependencies. */
 
 const DB = 'https://allahvorosha-66a59-default-rtdb.firebaseio.com';
+const FIREBASE_API_KEY = 'AIzaSyB6X4xDt8og6McV_FLtfVewUMGqyS6YH0s';
 const KNOWN_ADMIN = 'vuqos8Sz0Pfy5CSmAlUidh4XuoR2';
 const PAGE_SIZE_USERS = 25;
 const PAGE_SIZE_DEVICES = 30;
@@ -19,9 +20,107 @@ async function fetchUrl(url, opts = {}) {
   if (!txt) return null;
   try { return JSON.parse(txt); } catch { return txt; }
 }
-const req = (path, opts) => fetchUrl(`${DB}/${path}.json`, opts);
+
+/* ---------- Auth (Firebase Identity Toolkit) ---------- */
+const AUTH_KEY = 'sbadmin_auth';
+const AUTH = { idToken: '', refreshToken: '', uid: null, email: '', expiresAt: 0, refreshPromise: null };
+function saveAuth() {
+  try { localStorage.setItem(AUTH_KEY, JSON.stringify({ idToken: AUTH.idToken, refreshToken: AUTH.refreshToken, uid: AUTH.uid, email: AUTH.email, expiresAt: AUTH.expiresAt })); } catch (_) {}
+}
+function loadAuth() {
+  try {
+    const d = JSON.parse(localStorage.getItem(AUTH_KEY) || 'null');
+    if (d && d.refreshToken) { AUTH.idToken = d.idToken || ''; AUTH.refreshToken = d.refreshToken; AUTH.uid = d.uid || null; AUTH.email = d.email || ''; AUTH.expiresAt = Number(d.expiresAt || 0); }
+  } catch (_) {}
+}
+function clearAuth() {
+  AUTH.idToken = ''; AUTH.refreshToken = ''; AUTH.uid = null; AUTH.email = ''; AUTH.expiresAt = 0;
+  try { localStorage.removeItem(AUTH_KEY); localStorage.removeItem('sbadmin_uid'); } catch (_) {}
+}
+async function refreshIdToken() {
+  if (AUTH.refreshPromise) return AUTH.refreshPromise;
+  AUTH.refreshPromise = (async () => {
+    try {
+      const res = await fetch(`https://securetoken.googleapis.com/v1/token?key=${FIREBASE_API_KEY}`, {
+        method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: `grant_type=refresh_token&refresh_token=${encodeURIComponent(AUTH.refreshToken)}`,
+      });
+      const d = await res.json().catch(() => null);
+      if (!res.ok || !d || !d.id_token) {
+        const code = String((d && (d.error && (d.error.message || d.error)) && (d.error.message || d.error)) || (d && d.error) || '').toUpperCase();
+        if (res.status === 400 || res.status === 401 || /INVALID_REFRESH_TOKEN|TOKEN_EXPIRED|USER_DISABLED|USER_NOT_FOUND/.test(code)) {
+          AUTH.idToken = ''; AUTH.refreshToken = ''; AUTH.expiresAt = 0;
+        }
+        return '';
+      }
+      AUTH.idToken = d.id_token;
+      AUTH.refreshToken = d.refresh_token || AUTH.refreshToken;
+      AUTH.uid = AUTH.uid || d.user_id || null;
+      AUTH.expiresAt = Date.now() + Math.max(60, Number(d.expires_in || 3600)) * 1000;
+      saveAuth();
+      return AUTH.idToken;
+    } catch (_) { return AUTH.idToken || ''; } finally { AUTH.refreshPromise = null; }
+  })();
+  return AUTH.refreshPromise;
+}
+async function validToken() {
+  if (!AUTH.idToken && !AUTH.refreshToken) return '';
+  if (AUTH.idToken && Date.now() < AUTH.expiresAt - 60000) return AUTH.idToken;
+  return await refreshIdToken();
+}
+async function authSignIn(email, password) {
+  const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${FIREBASE_API_KEY}`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: String(email || '').trim().toLowerCase(), password: String(password || ''), returnSecureToken: true }),
+  });
+  const d = await res.json().catch(() => null);
+  if (!res.ok || !d || !d.idToken) {
+    const code = (d && d.error && d.error.message) || '';
+    const map = {
+      INVALID_LOGIN_CREDENTIALS: 'Wrong email or password.', INVALID_PASSWORD: 'Wrong email or password.',
+      EMAIL_NOT_FOUND: 'No account found for this email.', INVALID_EMAIL: 'Enter a valid email address.',
+      USER_DISABLED: 'This account is disabled.', TOO_MANY_ATTEMPTS_TRY_LATER: 'Too many attempts. Try again later.',
+      MISSING_PASSWORD: 'Enter your password.',
+    };
+    throw new Error(map[code] || code || 'Sign-in failed.');
+  }
+  AUTH.idToken = String(d.idToken || '');
+  AUTH.refreshToken = String(d.refreshToken || '');
+  AUTH.uid = String(d.localId || '');
+  AUTH.email = String(d.email || email || '').toLowerCase();
+  AUTH.expiresAt = Date.now() + Math.max(60, Number(d.expiresIn || 3600)) * 1000;
+  saveAuth();
+  return AUTH;
+}
+async function authSendReset(email) {
+  email = String(email || '').trim().toLowerCase();
+  if (!email) throw new Error('Enter your admin email first.');
+  const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=${FIREBASE_API_KEY}`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ requestType: 'PASSWORD_RESET', email }),
+  });
+  const d = await res.json().catch(() => null);
+  if (!res.ok || !d) {
+    const code = (d && d.error && d.error.message) || '';
+    const map = { EMAIL_NOT_FOUND: 'No account found for this email.', INVALID_EMAIL: 'Enter a valid email address.', TOO_MANY_ATTEMPTS_TRY_LATER: 'Too many attempts. Try again later.' };
+    throw new Error(map[code] || code || 'Could not send reset email.');
+  }
+  return true;
+}
+async function isAdminAccount(uid) {
+  if (!uid) return false;
+  if (uid === KNOWN_ADMIN) return true;
+  try { return !!(await get(`admins/${seg(uid)}`)); } catch (_) { return false; }
+}
+
+async function dbUrl(pathWithQuery) {
+  const tok = await validToken();
+  const sep = pathWithQuery.includes('?') ? '&' : '?';
+  return `${DB}/${pathWithQuery}${tok ? `${sep}auth=${encodeURIComponent(tok)}` : ''}`;
+}
+const req = async (path, opts) => fetchUrl(await dbUrl(`${path}.json`), opts);
 const get = (p) => req(p);
-const getShallow = (p) => fetchUrl(`${DB}/${p ? p + '/' : ''}.json?shallow=true`);
+const getShallow = async (p) => fetchUrl(await dbUrl(`${p ? p + '/' : ''}.json?shallow=true`));
 const put = (p, d) => req(p, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) });
 const patch = (p, d) => req(p, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) });
 const del = (p) => req(p, { method: 'DELETE' });
@@ -2090,7 +2189,7 @@ async function openReleaseModal(key, after) {
 /* =====================================================================
    EXTRA MANAGEMENT PAGES
    ===================================================================== */
-async function getQuery(q) { return fetchUrl(`${DB}/${q}`); }
+async function getQuery(q) { return fetchUrl(await dbUrl(q)); }
 function shortText(s, n = 70) { s = String(s ?? '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n) + '…' : s; }
 function userNameOf(uid) { const u = S.cache.users && S.cache.users[uid]; return u ? (u.name || u.email || uid) : uid; }
 function emptyRow(cols, text) { return `<tr><td colspan="${cols}" class="empty">${esc(text)}</td></tr>`; }
@@ -3246,51 +3345,84 @@ async function openDbItem(key, after) {
 /* =====================================================================
    BOOT
    ===================================================================== */
-async function tryLogin(uid, silent = false) {
-  uid = String(uid || '').trim();
+async function enterApp(uid) {
+  S.uid = uid;
+  try { localStorage.setItem('sbadmin_uid', uid); } catch (_) {}
+  $('#loginScreen').classList.add('hidden');
+  $('#app').classList.remove('hidden');
+  $('#sideUid').textContent = uid;
+  $('#sideUid').title = uid;
+  buildNav();
+  go('dashboard');
+}
+async function tryLogin(email, password, silent = false) {
+  email = String(email || '').trim();
+  password = String(password || '');
   const errEl = $('#loginErr');
-  if (!uid) { if (!silent) errEl.textContent = 'Enter an admin UID.'; return false; }
-  if (!silent) { errEl.textContent = ''; $('#loginBtn').disabled = true; $('#loginBtn').textContent = 'Checking…'; }
+  if (!silent) {
+    errEl.textContent = '';
+    if (!email) { errEl.textContent = 'Enter your admin email.'; return false; }
+    if (!password) { errEl.textContent = 'Enter your password.'; return false; }
+    $('#loginBtn').disabled = true; $('#loginBtn').textContent = 'Signing in…';
+  }
   try {
-    const ok = await get(`admins/${seg(uid)}`);
-    if (!ok) { if (!silent) errEl.textContent = 'This UID is not listed in /admins.'; return false; }
-    S.uid = uid;
-    localStorage.setItem('sbadmin_uid', uid);
-    $('#loginScreen').classList.add('hidden');
-    $('#app').classList.remove('hidden');
-    $('#sideUid').textContent = uid;
-    $('#sideUid').title = uid;
-    buildNav();
-    go('dashboard');
+    if (!silent) await authSignIn(email, password);
+    else {
+      const tok = await validToken();
+      if (!tok) throw new Error('Session expired. Sign in again.');
+    }
+    const uid = AUTH.uid;
+    if (!(await isAdminAccount(uid))) throw new Error('This account is not an admin.');
+    try { localStorage.setItem('sbadmin_email', email || AUTH.email || ''); } catch (_) {}
+    await enterApp(uid);
     return true;
   } catch (err) {
-    if (!silent) errEl.textContent = 'Connection failed: ' + err.message;
-    else toast('Auto sign-in failed: ' + err.message, 'bad');
+    if (!silent) errEl.textContent = err.message || 'Sign-in failed.';
+    else { clearAuth(); $('#loginErr').textContent = 'Session expired. Sign in again.'; }
     return false;
   } finally {
     if (!silent) { $('#loginBtn').disabled = false; $('#loginBtn').textContent = 'Sign in'; }
   }
 }
+async function tryAutoLogin() {
+  const savedAuth = JSON.parse(localStorage.getItem(AUTH_KEY) || 'null');
+  const savedEmail = localStorage.getItem('sbadmin_email') || 'admin@app.com';
+  $('#loginEmail').value = savedEmail;
+  if (!savedAuth || !savedAuth.refreshToken) return;
+  $('#loginBtn').disabled = true; $('#loginBtn').textContent = 'Restoring session…';
+  const ok = await tryLogin(savedEmail, '', true);
+  $('#loginBtn').disabled = false; $('#loginBtn').textContent = 'Sign in';
+  if (!ok) clearAuth();
+}
 function logout() {
-  localStorage.removeItem('sbadmin_uid');
+  clearAuth();
   S.uid = null;
   S.cache = {};
   $('#app').classList.add('hidden');
   $('#loginScreen').classList.remove('hidden');
-  $('#loginUid').value = KNOWN_ADMIN;
+  $('#loginPass').value = '';
   $('#loginErr').textContent = '';
   closeModal();
 }
 
 function boot() {
-  const saved = localStorage.getItem('sbadmin_uid');
-  $('#loginUid').value = saved || KNOWN_ADMIN;
-  $('#loginBtn').addEventListener('click', () => tryLogin($('#loginUid').value));
-  $('#loginUid').addEventListener('keydown', (e) => { if (e.key === 'Enter') tryLogin($('#loginUid').value); });
+  loadAuth();
+  tryAutoLogin();
+  $('#loginBtn').addEventListener('click', () => tryLogin($('#loginEmail').value, $('#loginPass').value));
+  $('#loginPass').addEventListener('keydown', (e) => { if (e.key === 'Enter') tryLogin($('#loginEmail').value, $('#loginPass').value); });
+  $('#loginEmail').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#loginPass').focus(); });
+  const forgot = $('#forgotBtn');
+  if (forgot) forgot.addEventListener('click', async () => {
+    const errEl = $('#loginErr');
+    const email = $('#loginEmail').value;
+    errEl.style.color = 'var(--muted)';
+    errEl.textContent = 'Sending reset email…';
+    try { await authSendReset(email); errEl.textContent = 'Password reset link sent to ' + email.trim().toLowerCase() + '. Check inbox/spam.'; }
+    catch (err) { errEl.style.color = 'var(--red)'; errEl.textContent = err.message || 'Could not send reset email.'; }
+  });
   $('#logoutBtn').addEventListener('click', logout);
   $('#menuBtn').addEventListener('click', openSidebar);
   $('#backdrop').addEventListener('click', closeSidebar);
   $('#refreshBtn').addEventListener('click', refreshCurrent);
-  if (saved) tryLogin(saved, true);
 }
 boot();

@@ -12,11 +12,14 @@
     <div class="brand-mark">SB</div>
     <h1>Admin Console</h1>
     <p class="muted">SMS Boomber · Firebase RTDB</p>
-    <label class="lbl" for="loginUid">Admin UID</label>
-    <input id="loginUid" class="inp" autocomplete="off" spellcheck="false" placeholder="admin uid">
+    <label class="lbl" for="loginEmail">Admin email</label>
+    <input id="loginEmail" class="inp" type="email" autocomplete="username" spellcheck="false" placeholder="admin@example.com" value="admin@app.com">
+    <label class="lbl" for="loginPass" style="margin-top:12px">Password</label>
+    <input id="loginPass" class="inp" type="password" autocomplete="current-password" placeholder="Your password">
     <div id="loginErr" class="err"></div>
     <button id="loginBtn" class="btn primary wide">Sign in</button>
-    <p class="hint">Verified against <code>/admins/{uid}</code> · live database</p>
+    <button id="forgotBtn" class="btn ghost wide" style="margin-top:8px">Forgot password?</button>
+    <p class="hint">Signed in with Firebase Auth · admin account required</p>
   </div>
 </div>
 
